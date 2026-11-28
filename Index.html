@@ -446,6 +446,8 @@ html,body{overflow-x:hidden;max-width:100%}#app{min-width:0;max-width:100%;overf
 .sday{display:flex;align-items:center;gap:6px;flex:1 1 100%;min-width:0}.sday button{width:34px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:18px;font-weight:700;color:var(--ink);cursor:pointer}.sday button:disabled{opacity:.35}
 .sday input{flex:1;min-width:0;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:13.5px;padding:0 8px}.sday .sdt{width:auto;padding:0 10px;font-size:12.5px;color:var(--brand)}
 .smon{flex:1;min-width:0;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-weight:600;padding:0 10px}
+.vfilt{display:grid;gap:10px;margin-bottom:4px}.vfilt .chips button{display:inline-flex;align-items:center;gap:6px}.vdot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.vsearch{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0 12px;min-height:46px}.vsearch .ic{width:18px;height:18px;color:var(--muted);flex:none}.vsearch input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:15px;color:var(--ink);padding:10px 0}.vsearch input:focus{box-shadow:none!important;outline:0!important;border:0!important}.vsearch:focus-within{border-color:var(--brand)}
 </style>
 </head>
 <body>
@@ -659,6 +661,7 @@ applyTheme(); applyLang();
 
 /* ================= ICÔNES ================= */
 var IC = {
+  search: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14zM20 20l-4.2-4.2',
   home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10', users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
   plus: 'M12 5v14M5 12h14', spark: 'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z',
   user: 'M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8', bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',
@@ -2500,14 +2503,25 @@ function bindDateEdit(L, after) {
 }
 function vVerif() {
   loadAdmin(function (d) {
-    var L = d.aVerifier || [], today = new Date().toISOString().slice(0, 10), groups = {};
-    L.forEach(function (x) { (groups[x.date] = groups[x.date] || []).push(x); });
-    var nT = (groups[today] || []).filter(function (x) { return x.statut !== 'Annulé' && x.type === 'commande'; });
+    var L = d.aVerifier || [], today = new Date().toISOString().slice(0, 10);
+    // V77: filtre par conseillère + recherche client (nom, tél, service).
+    var SAL = []; L.forEach(function (x) { if (x.saler && SAL.indexOf(x.saler) < 0) SAL.push(x.saler); });
+    (S.refs.salers || []).forEach(function (n) { if (SAL.indexOf(n) < 0) SAL.push(n); });
+    if (S.vSal && SAL.indexOf(S.vSal) < 0) S.vSal = '';
     show(pageTitle(t('Commandes'), t('Chaque commande compte dès qu\'elle est envoyée. Annulez-la seulement si le paiement n\'est pas arrivé.')) +
+      '<div class="vfilt"><div class="chips" id="vsal"><button type="button" data-k="" class="' + (S.vSal ? '' : 'on') + '">' + t('Toutes') + '</button>' +
+        SAL.map(function (n) { return '<button type="button" data-k="' + esc(n) + '" class="' + (S.vSal === n ? 'on' : '') + '"><i class="vdot" style="' + salerStyle(n) + '"></i>' + esc(n) + '</button>'; }).join('') + '</div>' +
+        '<label class="vsearch">' + ic('search') + '<input id="vq" type="search" placeholder="' + t('Rechercher un client, un numéro…') + '" value="' + esc(S.vQ || '') + '"></label></div><div id="vbody"></div>');
+    var render = function () {
+    var q = String(S.vQ || '').trim().toLowerCase();
+    var LF = L.filter(function (x) { return (!S.vSal || x.saler === S.vSal) && (!q || (String(x.client || '') + ' ' + String(x.tel || '') + ' ' + String(x.service || '') + ' ' + String(x.saler || '')).toLowerCase().indexOf(q) >= 0); });
+    var groups = {}; LF.forEach(function (x) { (groups[x.date] = groups[x.date] || []).push(x); });
+    var nT = (groups[today] || []).filter(function (x) { return x.statut !== 'Annulé' && x.type === 'commande'; });
+    $('vbody').innerHTML =
       '<div class="kpis k3"><div class="kpi"><div class="l">' + t('Aujourd\'hui') + '</div><div class="v">' + nT.length + '</div></div>' +
         '<div class="kpi"><div class="l">' + t('Chiffre d\'affaires') + '</div><div class="v">' + dh(nT.reduce(function (s, x) { return s + x.montant; }, 0)) + '</div></div>' +
         '<div class="kpi"><div class="l">' + t('Commission') + '</div><div class="v">' + dh(nT.reduce(function (s, x) { return s + (x.commission || 0); }, 0)) + '</div></div></div>' +
-      (L.length ? '<div class="dfeed">' + Object.keys(groups).sort().reverse().map(function (dt, gi) {
+      (LF.length ? '<div class="dfeed">' + Object.keys(groups).sort().reverse().map(function (dt, gi) {
         var ok = groups[dt].filter(function (x) { return x.statut !== 'Annulé'; }), cm = ok.filter(function (x) { return x.type === 'commande'; });
         var ca = ok.reduce(function (s2, x) { return s2 + (x.type === 'commande' ? x.avance : x.montant); }, 0), co = cm.reduce(function (s2, x) { return s2 + (x.commission || 0); }, 0), nf = cm.filter(function (x) { return x.fid; }).length;
         return '<section class="dblk ' + (gi % 2 ? 'dB' : 'dA') + '"><div class="dhd"><b>' + (dt === today ? t('Aujourd\'hui') : esc(fdLong(dt))) + '</b>' +
@@ -2526,13 +2540,17 @@ function vVerif() {
               (chg ? '<div class="comchg">✏️ ' + esc(x.note.slice(x.note.indexOf('Commission modifiée'))) + '</div>' : '') +
               (x.message ? '<div class="resume">' + esc(x.message) + '</div>' : '') + '</div>';
           }).join('') + '</section>';
-      }).join('') + '</div>' : '<div class="panel empty">' + t('Aucune commande ces 7 derniers jours.') + '</div>'));
+      }).join('') + '</div>' : '<div class="panel empty">' + (q || S.vSal ? t('Aucune commande trouvée ces 7 derniers jours.') : t('Aucune commande ces 7 derniers jours.')) + '</div>');
     bindDateEdit(L, vVerif);
     document.querySelectorAll('[data-st]').forEach(function (b) {
       b.onclick = function () {
         var go2 = function () { b.disabled = true; call('setStatut', S.token, b.dataset.t, b.dataset.id, b.dataset.st).then(function () { cclear(); vVerif(); }).catch(function (e) { alert(errMsg(e)); b.disabled = false; }); };
         if (b.dataset.st === 'Annulé') uiConfirm(t('Annuler cette commande ? Elle sera retirée des calculs et de vos Google Sheets.')).then(function (ok) { if (ok) go2(); }); else go2(); };
     });
+    };
+    render();
+    bindChips('vsal', function (k) { S.vSal = k; render(); });
+    var qt; $('vq').oninput = function () { var v = this.value; clearTimeout(qt); qt = setTimeout(function () { S.vQ = v; render(); }, 200); };
   });
 }
 /* ---------- Activité dyal conseillères: dkhla, khroj, chno daro ---------- */
