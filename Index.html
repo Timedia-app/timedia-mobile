@@ -2491,13 +2491,15 @@ function sadBars(g) {
     return '<div class="acgc' + (fut ? ' fut' : '') + (isT ? ' tod' : '') + '"><small>' + (fut ? '' : x[1]) + '</small><span><i style="height:' + (fut ? 100 : Math.max(2, Math.round(x[1] / mx * 100))) + '%"></i></span><em>' + (isT ? 'اليوم' : esc(x[0].slice(8, 10) + '/' + x[0].slice(5, 7))) + '</em></div>';
   }).join('') + '</div></div>';
 }
-function sadWa(txt) { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); }
+// V108: WhatsApp direct l nmra dyal l client (mn la commande).
+function sadWa(txt, tel) { var d = String(tel || '').replace(/\D/g, ''); if (d.length === 10 && d.charAt(0) === '0') d = '212' + d.slice(1); else if (d.length === 9) d = '212' + d; window.open('https://wa.me/' + (d.length >= 11 ? d : '') + '?text=' + encodeURIComponent(txt), '_blank'); }
 function vSadCli() {
   var g = S.sadGroups && S.sadGroups[S.sadKey];
   if (!g) { show(backTitle('الإعلانات ديالي') + '<div class="panel empty">رجعي للائحة.</div>'); return; }
   var col = actCol(g.saler), s = g.sum, hasB = g.rows.every(function (x) { return x.bSrc === 'cmd'; });
   var perDay = g.done ? g.pmsg / g.done : 0, fc = g.done && g.tot ? Math.round(perDay * g.tot) : 0, pc = g.tot ? Math.min(100, Math.round(g.done / g.tot * 100)) : 0;
   var bud = g.rows.reduce(function (a, x) { return a + (x.bDay || 0); }, 0);
+  var cTel = ((g.rows.filter(function (x) { return x.last && x.last.tel; })[0] || {}).last || {}).tel || '';
   var sec = function (title, body, cls) { return '<div class="panel' + (cls ? ' ' + cls : '') + '"><h3 class="ach3">' + title + '</h3>' + body + '</div>'; };
   show(backTitle(esc(g.name), (g.rows[0].last && g.rows[0].last.service ? esc(g.rows[0].last.service) + ' · ' : '') + 'بدات ' + fd(g.ps)) +
     '<div class="achero2" style="--sc:' + col + '"><div class="ahhead"><div class="ach"><span>النهار ' + g.done + ' من ' + g.tot + ' · من ' + fd(g.ps) + ' حتى ' + fd(g.pe) + '</span>' + sadLeft(g.left) + '</div><div class="acpb"><i style="width:' + pc + '%"></i></div></div><div class="ahbody">' +
@@ -2547,7 +2549,7 @@ function vSadCli() {
     // ---- Renouvellement
     if (g.left !== null && g.left <= 2) H += '<div class="sren"><b>🔄 ' + (g.left < 0 ? 'الفترة سالات' : 'وقت التجديد: ' + (g.left === 0 ? 'اليوم آخر نهار' : 'باقي ' + g.left + ' أيام')) + '</b><div class="small">الكليون جاتو ' + n0(g.pmsg) + ' ميساج. هادا هو الوقت باش تقترحي عليه يعاود.</div><button type="button" class="btn swa" id="sren">صيفطي Message التجديد فواتساب</button></div>';
     // ---- Envoyer au client
-    H += sec('📤 صيفطي النتائج للكليون', '<button type="button" class="btn swa" id="swa">Message فيه الأرقام ديال اليوم</button><button type="button" class="btn ghost" id="spdf">الرابور PDF بالعربية</button>');
+    H += sec('📤 صيفطي النتائج للكليون', (cTel ? '<div class="muted small">📞 ' + esc(cTel) + '</div>' : '<div class="muted small">النمرة ديال الكليون ما كايناش فالكوموند: غادي تختاري الكونطاكت فواتساب.</div>') + '<button type="button" class="btn swa" id="swa">Message فيه الأرقام ديال اليوم</button><button type="button" class="btn ghost" id="spdf">الرابور PDF بالعربية</button>');
     // ---- Audience
     var ag = d.ag || [], f = 0, m = 0, A = {}; ag.forEach(function (x) { var v = x[2] || 0; if (x[1] === 'female') f += v; else if (x[1] === 'male') m += v; A[x[0]] = (A[x[0]] || 0) + v; });
     var tot = f + m, ages = Object.keys(A).map(function (k) { return [k, A[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 3), atot = Object.keys(A).reduce(function (a, k) { return a + A[k]; }, 0);
@@ -2561,8 +2563,8 @@ function vSadCli() {
     if (s.mY >= 6 && s.mT < s.mY * 0.4 && new Date().getHours() >= 15) H += sec('❓ علاش اليوم قليل؟', '<div class="small">ميساجات اليوم (' + s.mT + ') قل بزاف على البارح (' + s.mY + '). ' + (st[0] !== 'g' ? 'السبب: الإعلان ' + st[1] + '.' : 'البيدجي ديال النهار يقدر يكون تصرف بكري، ولا الناس قل تفاعلهم مع الفيديو. إلا بقا هكا غدا، علمي الإدارة.') + '</div>');
     box.innerHTML = H;
     var msgTxt = 'السلام عليكم 👋\nالنتائج ديال الإعلان ديالك (' + g.name + '):\n📩 اليوم: ' + s.mT + ' ميساج\n📊 من ' + fd(g.ps) + ': ' + n0(g.pmsg) + ' ميساج\n' + (T.msg ? '⭐ ' + Math.round(ser2) + ' % من الناس دخلو فهضرة\n' : '') + (g.left !== null && g.left >= 0 ? '⏳ باقي ' + g.left + ' أيام\n' : '') + '\nTIMEDIA';
-    if ($('swa')) $('swa').onclick = function () { sadWa(msgTxt); };
-    if ($('sren')) $('sren').onclick = function () { sadWa('السلام عليكم 👋\nالإعلان ديالك (' + g.name + ') جاب ' + n0(g.pmsg) + ' ميساج' + (T.msg ? '، و' + Math.round(ser2) + ' % منهم دخلو فهضرة' : '') + '.\n' + (g.left > 0 ? 'باقي ' + g.left + ' أيام فالفترة.' : 'الفترة سالات.') + '\nواش نعاودو نطلقوه باش ما يوقفوش الميساجات؟ 🚀\nTIMEDIA'); };
+    if ($('swa')) $('swa').onclick = function () { sadWa(msgTxt, cTel); };
+    if ($('sren')) $('sren').onclick = function () { sadWa('السلام عليكم 👋\nالإعلان ديالك (' + g.name + ') جاب ' + n0(g.pmsg) + ' ميساج' + (T.msg ? '، و' + Math.round(ser2) + ' % منهم دخلو فهضرة' : '') + '.\n' + (g.left > 0 ? 'باقي ' + g.left + ' أيام فالفترة.' : 'الفترة سالات.') + '\nواش نعاودو نطلقوه باش ما يوقفوش الميساجات؟ 🚀\nTIMEDIA', cTel); };
     if ($('spdf')) $('spdf').onclick = function () { var b = this, lab = b.innerHTML; b.disabled = true; b.innerHTML = t('Préparation du PDF…');
       var goods = []; if (T.ctr >= 2) goods.push(t('Bon taux de clic ({c} %).', { c: (Math.round(T.ctr * 10) / 10).toLocaleString('fr-FR') }));
       actReportPdf(g, T, d, probs, goods, lv, [], 'ar').then(function (b64) { return call('metaReportPdf', S.token, b64, g.name, 'ar'); })
