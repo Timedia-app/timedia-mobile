@@ -2483,6 +2483,14 @@ function vSalerAds() {
   call('metaActiveSaler', S.token).then(function (r) { S.sadData = r; if (S.view === 'sads') draw(r); }).catch(function (e) { if (!S.sadData) show(backTitle('الإعلانات ديالي') + errBox(e)); });
 }
 function sadLeft(l) { if (l === null || l === undefined) return ''; var c = l < 0 || l <= 1 ? 'acl-r' : l <= 3 ? 'acl-o' : 'acl-g'; return '<span class="acl ' + c + '">' + (l < 0 ? 'سالات من ' + (-l) + ' يوم' : l === 0 ? 'آخر نهار' : 'باقي ' + l + ' أيام') + '</span>'; }
+// V107: diagramme dyal les messages nhar b nhar (période dyal la commande).
+function sadBars(g) {
+  var td = actToday(), mx = Math.max.apply(null, g.days.map(function (x) { return x[1] || 0; }).concat([1]));
+  return '<div class="panel"><h3 class="ach3">📊 الميساجات نهار بنهار <small>من ' + fd(g.ps) + ' حتى ' + fd(g.pe) + '</small></h3><div class="acg3">' + g.days.map(function (x) {
+    var fut = x[1] === null, isT = x[0] === td;
+    return '<div class="acgc' + (fut ? ' fut' : '') + (isT ? ' tod' : '') + '"><small>' + (fut ? '' : x[1]) + '</small><span><i style="height:' + (fut ? 100 : Math.max(2, Math.round(x[1] / mx * 100))) + '%"></i></span><em>' + (isT ? 'اليوم' : esc(x[0].slice(8, 10) + '/' + x[0].slice(5, 7))) + '</em></div>';
+  }).join('') + '</div></div>';
+}
 function sadWa(txt) { window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank'); }
 function vSadCli() {
   var g = S.sadGroups && S.sadGroups[S.sadKey];
@@ -2498,7 +2506,7 @@ function vSadCli() {
       '<div class="aht k3"><span>💵 الكوست ديال الميساج</span><b>' + (hasB && g.pmsg ? actUsd(g.cpm) : '–') + '</b><small>' + (hasB ? 'البيدجي ديال الكليون: ' + actUsd(bud) + ' فالنهار' : 'البيدجي ديال الكوموند ما كاينش') + '</small></div></div>' +
       '<div id="sq"></div>' +
       (fc && g.left !== null && g.left > 0 ? '<div class="aht k6"><span>📈 فاللخر ديال الفترة</span><b>~' + n0(fc) + '</b><small>ميساج إلا بقا هاد الريتم</small></div>' : '') + '</div></div>' +
-    '<div id="sdet">' + sec('🧭 شنو ندير دابا؟', '<div class="muted small">' + t('Chargement…') + '</div>') + '</div>');
+    sadBars(g) + '<div id="sdet">' + sec('🧭 شنو ندير دابا؟', '<div class="muted small">' + t('Chargement…') + '</div>') + '</div>');
   var ids = g.rows.map(function (x) { return x.id; });
   call('metaCampDetailSaler', S.token, ids, g.ps, g.pe > actToday() ? actToday() : g.pe).then(function (d) {
     var box = $('sdet'); if (!box || S.view !== 'sadcli') return;
