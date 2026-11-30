@@ -767,8 +767,9 @@ function start() {
   show(loading());
   var first = true; navTok();
   swr('refs', 'getRefs', [S.token], function (r) {
+    var pa = !!(S.refs && S.refs.salerAds); // V109: refs jdad (ex : page Ads t7allat) → n3awdo nrssmo l'accueil
     S.refs = r; $('who').innerHTML = ''; refreshHeader();
-    if (!first) return; first = false;
+    if (!first) { if (S.role === 'saler' && S.view === 'home' && pa !== !!r.salerAds) vHome(); return; } first = false;
     fsStart(); if (S.role === 'saler') setTimeout(qFlush, 2500);
     clearInterval(S.poll); S.poll = setInterval(refreshBadge, 60000); setTimeout(refreshBadge, 3000);
     var tabs = tabsFor();
