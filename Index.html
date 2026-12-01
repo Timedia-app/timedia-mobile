@@ -2583,7 +2583,9 @@ function vSadCli() {
     sadBars(g) + '<div id="sdet">' + sec('🧭 شنو ندير دابا؟', '<div class="muted small">' + t('Chargement…') + '</div>') + '</div>');
   sadDayBind(g);
   var ids = g.rows.map(function (x) { return x.id; });
-  call('metaCampDetailSaler', S.token, ids, g.ps, g.pe > actToday() ? actToday() : g.pe).then(function (d) {
+  // V117: affichage instantané depuis la dernière version gardée sur le téléphone, puis mise à jour en arrière-plan.
+  var sdk = 'sdet_' + ids.join(',') + '_' + g.ps, sdc = null; try { sdc = JSON.parse(localStorage.getItem(sdk) || 'null'); } catch (e) { }
+  var sdPaint = function (d) {
     var box = $('sdet'); if (!box || S.view !== 'sadcli') return;
     if (!d || !d.tot) { box.innerHTML = sec('🧭 شنو ندير دابا؟', '<div class="muted small">مازال ما كايناش معلومات كافية.</div>'); return; }
     var T = d.tot, hook = T.imp && T.v3 ? T.v3 / T.imp * 100 : 0, ser2 = T.msg ? T.d2 / T.msg * 100 : 0, fq = Math.round((T.freq || 0) * 10) / 10, H = '';
@@ -2642,7 +2644,10 @@ function vSadCli() {
       var goods = []; if (T.ctr >= 2) goods.push(t('Bon taux de clic ({c} %).', { c: (Math.round(T.ctr * 10) / 10).toLocaleString('fr-FR') }));
       actReportPdf(g, T, d, probs, goods, lv, [], 'ar').then(function (b64) { return call('metaReportPdf', S.token, b64, g.name, 'ar'); })
         .then(function (x) { b.disabled = false; b.innerHTML = lab; window.open(x.url, '_blank'); }).catch(function (er) { b.disabled = false; b.innerHTML = lab; toast(errMsg(er)); }); };
-  }).catch(function (e) { var box = $('sdet'); if (box) box.innerHTML = errBox(e); });
+  };
+  if (sdc) sdPaint(sdc);
+  call('metaCampDetailSaler', S.token, ids, g.ps, g.pe > actToday() ? actToday() : g.pe).then(function (d) { try { localStorage.setItem(sdk, JSON.stringify(d)); } catch (e) { } if (S.view === 'sadcli' && $('sdet')) sdPaint(d); })
+    .catch(function (e) { var box = $('sdet'); if (box && !sdc) box.innerHTML = errBox(e); });
 }
 function vActCli() {
   var g = S.actGroups && S.actGroups[S.actKey];
@@ -2800,8 +2805,9 @@ function vActCli() {
     box.innerHTML = H || sec(t('Analyse de la pub'), '', '<div class="muted small">' + t('Pas encore de données.') + '</div>');
   };
   var dk = g.k + g.ps;
-  if (S.actDet[dk]) paint(S.actDet[dk]);
-  else call('metaCampDetail', S.token, g.rows.map(function (x) { return x.id; }), g.ps, g.pe < td ? g.pe : td).then(function (d) { S.actDet[dk] = d; if (S.view === 'actcli') paint(d); }).catch(function () { paint(null); });
+  var adc = S.actDet[dk]; if (!adc) { try { adc = JSON.parse(localStorage.getItem('adet_' + dk) || 'null'); } catch (e) { } }
+  if (adc) paint(adc);
+  if (!S.actDet[dk]) call('metaCampDetail', S.token, g.rows.map(function (x) { return x.id; }), g.ps, g.pe < td ? g.pe : td).then(function (d) { S.actDet[dk] = d; try { localStorage.setItem('adet_' + dk, JSON.stringify(d)); } catch (e) { } if (S.view === 'actcli') paint(d); }).catch(function () { if (!adc) paint(null); });
 }
 // V97: recommandations "media buyer" selon les données de chaque client (FR pour l'admin, AR pour le rapport).
 function actSector(g, d) {
