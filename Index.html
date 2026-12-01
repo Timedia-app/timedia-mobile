@@ -876,7 +876,7 @@ function vAccount() {
       '<button type="button" id="ac-nt"><span class="mi">' + ic('bell') + '</span><span class="mt">' + t('Mes notifications') + '<small>' + t('Historique des alertes reçues') + '</small></span>' + ic('chev', 'chev') + '</button>' +
       '<button type="button" id="ac-ts"><span class="mi">' + ic('send') + '</span><span class="mt">' + t('Tester les notifications') + '<small>' + t('Envoie une notification sur ce téléphone') + '</small></span>' + ic('chev', 'chev') + '</button></div>' +
     '<div class="mlist"><button type="button" class="danger" id="ac-lo"><span class="mi">' + ic('logout') + '</span><span class="mt">' + t('Se déconnecter') + '</span></button></div>' +
-    '<div class="muted small" style="text-align:center;margin:10px 0 4px">Interface V125</div>' +
+    '<div class="muted small" style="text-align:center;margin:10px 0 4px">Interface V126</div>' +
     '<p class="note center">TIMEDIA · ' + t('Une seule équipe, un seul objectif : faire grandir nos clients.') + '</p>');
   $('ac-ph').onclick = pickPhoto; $('ac-ph2').onclick = pickPhoto;
   $('ac-lg').onclick = langModal; $('ac-th').onclick = themeModal;
@@ -2416,7 +2416,7 @@ function actClients(rows) {
       if (!nm) nm = g.rows[0].camp;
     }
     var pb = g.rows[0].pub; if (pb && g.rows.every(function (x) { return x.pub === pb; }) && nm.toLowerCase().indexOf(pb.toLowerCase()) < 0) nm += ' · ' + pb;
-    g.name = nm; g.saler = g.rows[0].saler || ''; g.clk = g.rows.every(function (x) { return x.clk; }); g.fol = g.rows.every(function (x) { return x.fol; }); if (g.fol && !/follow/i.test(g.name)) g.name += ' – Followers IG';
+    g.name = nm; g.saler = g.rows[0].saler || ''; g.clk = g.rows.every(function (x) { return x.clk; }); g.fol = g.rows.every(function (x) { return x.fol; }); g.gr = Math.max.apply(null, g.rows.map(function (x) { return x.gr || 0; })); if (g.fol && !/follow/i.test(g.name)) g.name += ' – Followers IG';
     // Période de la commande : du début jusqu'au dernier jour payé (jours), sinon jusqu'à la fin / aujourd'hui.
     var ps = '', pe = '', ser = {};
     g.rows.forEach(function (x) {
@@ -2579,14 +2579,14 @@ function sadWa(txt, tel) { var d = String(tel || '').replace(/\D/g, ''); if (d.l
 function vSadCli() {
   var g = S.sadGroups && S.sadGroups[S.sadKey];
   if (!g) { showR(backTitle('الإعلانات ديالي') + '<div class="panel empty">رجعي للائحة.</div>'); return; }
-  var col = actCol(g.saler), s = g.sum, hasB = g.rows.every(function (x) { return x.bSrc === 'cmd'; });
+  var col = actCol(g.saler), s = g.sum, hasB = g.rows.every(function (x) { return x.bSrc === 'cmd' || x.bSrc === 'man'; });
   var perDay = g.done ? g.pmsg / g.done : 0, fc = g.done && g.tot ? Math.round(perDay * g.tot) : 0, pc = g.tot ? Math.min(100, Math.round(g.done / g.tot * 100)) : 0;
   var bud = g.rows.reduce(function (a, x) { return a + (x.bDay || 0); }, 0);
   var cTel = ((g.rows.filter(function (x) { return x.last && x.last.tel; })[0] || {}).last || {}).tel || '';
   var SC = { '🧭': '#0284C7', '💬': '#D97706', '📤': '#16A34A', '👥': '#DB2777', '🕐': '#4F46E5', '❓': '#64748B' };
   var sec = function (title, body) { var c = '#475569'; Object.keys(SC).forEach(function (k) { if (title.indexOf(k) === 0) c = SC[k]; }); return scard(c, title, '', body); };
   showR(backTitle('<span dir="auto">' + esc(sadNm(g.name)[0]) + '</span>', (sadNm(g.name)[1] ? '<span dir="auto">' + esc(sadNm(g.name)[1]) + '</span> · ' : '') + (g.rows[0].last && g.rows[0].last.service ? esc(g.rows[0].last.service) + ' · ' : '') + 'بدات ' + fd(g.ps)) +
-    '<div class="achero2" style="--sc:' + col + '"><div class="ahhead"><div class="ach"><span>النهار ' + g.done + ' من ' + g.tot + ' · من ' + fd(g.ps) + ' حتا ' + fd(g.pe) + '</span>' + sadLeft(g.left) + '</div><div class="acpb"><i style="width:' + pc + '%"></i></div></div><div class="ahbody">' +
+    '<div class="achero2" style="--sc:' + col + '"><div class="ahhead"><div class="ach"><span>النهار ' + g.done + ' من ' + g.tot + ' · من ' + fd(g.ps) + ' حتا ' + fd(g.pe) + '</span>' + sadLeft(g.left) + '</div>' + (g.gr ? '<div style="font-size:13px;font-weight:700;margin:2px 0 8px">🎁 ' + (g.tot - g.gr) + ' أيام مخلصين + ' + g.gr + ' أيام كادو (بلا كوميسيون)</div>' : '') + '<div class="acpb"><i style="width:' + pc + '%"></i></div></div><div class="ahbody">' +
       '<div id="sday"></div>' +
       '<div class="ahgrid"><div class="aht k2"><span>📊 المجموع</span><b>' + n0(g.pmsg) + '</b><small>' + (g.fol ? 'فولوور' : 'ميساج') + ' فـ ' + g.done + ' أيام</small></div>' +
       '<div class="aht k3"><span>💵 الكوست ديال ' + (g.fol ? 'الفولوور' : 'الميساج') + '</span><b>' + (hasB && g.pmsg ? actUsd(g.cpm) : '–') + '</b><small>' + (hasB ? 'البيدجي ديال الكليون: ' + actUsd(bud) + ' فالنهار' : 'البيدجي ديال الكوموند ما كاينش') + '</small></div></div>' +
