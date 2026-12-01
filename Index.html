@@ -876,7 +876,7 @@ function vAccount() {
       '<button type="button" id="ac-nt"><span class="mi">' + ic('bell') + '</span><span class="mt">' + t('Mes notifications') + '<small>' + t('Historique des alertes reçues') + '</small></span>' + ic('chev', 'chev') + '</button>' +
       '<button type="button" id="ac-ts"><span class="mi">' + ic('send') + '</span><span class="mt">' + t('Tester les notifications') + '<small>' + t('Envoie une notification sur ce téléphone') + '</small></span>' + ic('chev', 'chev') + '</button></div>' +
     '<div class="mlist"><button type="button" class="danger" id="ac-lo"><span class="mi">' + ic('logout') + '</span><span class="mt">' + t('Se déconnecter') + '</span></button></div>' +
-    '<div class="muted small" style="text-align:center;margin:10px 0 4px">Interface V128</div>' +
+    '<div class="muted small" style="text-align:center;margin:10px 0 4px">Interface V129</div>' +
     '<p class="note center">TIMEDIA · ' + t('Une seule équipe, un seul objectif : faire grandir nos clients.') + '</p>');
   $('ac-ph').onclick = pickPhoto; $('ac-ph2').onclick = pickPhoto;
   $('ac-lg').onclick = langModal; $('ac-th').onclick = themeModal;
@@ -3205,9 +3205,9 @@ function vTeamCh() {
         '<div class="small muted">' + esc(sub(r)) + ' · ' + t('Dû {a} · payé {b}', { a: dh(r.due), b: dh(r.paid) }) + '</div>' +
         '<div class="rc-b"><div style="width:' + (r.due ? Math.min(100, Math.round(r.paid / r.due * 100)) : 0) + '%"></div></div>' +
         (r.items.length ? '<button type="button" class="link small tcdet" data-k="' + esc(r.k) + '" style="justify-self:start">' + (op ? t('Masquer le détail') : t('Voir le détail ({n})', { n: r.items.length })) + '</button>' +
-          (op ? '<div class="tbox"><table><thead><tr><th>' + t('Date') + '</th><th>' + t('Client') + '</th><th>' + t('Détail') + '</th><th class="n">' + t('Montant') + '</th></tr></thead><tbody>' +
-            r.items.map(function (x) { return '<tr><td>' + esc(x.date.slice(8, 10) + '/' + x.date.slice(5, 7)) + '</td><td>' + esc(x.client || '—') + '<br><small class="muted">' + esc(x.saler) + '</small></td><td>' + esc(x.txt) + '</td><td class="n">' + n0(x.amt) + '</td></tr>'; }).join('') +
-            '<tr><td colspan="3"><b>' + t('Total') + '</b></td><td class="n"><b>' + n0(r.due) + '</b></td></tr></tbody></table></div>' : '') : '') + '</div>';
+          (op ? '<div class="tbox"><table><thead><tr><th>' + t('Date') + '</th><th>' + t('Client') + '</th><th class="n">' + t('Montant') + '</th></tr></thead><tbody>' +
+            r.items.map(function (x) { return '<tr><td>' + esc(x.date.slice(8, 10) + '/' + x.date.slice(5, 7)) + '</td><td>' + esc(x.client || '—') + '<br><small class="muted">' + esc(x.saler) + ' · ' + esc(x.txt) + '</small></td><td class="n">' + n0(x.amt) + '</td></tr>'; }).join('') +
+            '<tr><td colspan="2"><b>' + t('Total') + '</b></td><td class="n"><b>' + n0(r.due) + '</b></td></tr></tbody></table></div>' : '') : '') + '</div>';
     };
     var rows = td.rows.filter(function (r) { return r.due || r.paid; });
     var payees = td.rows.map(function (r) { return [r.k, r.k.indexOf('com:') === 0 ? t('Commission {n}', { n: r.saler }) : t(r.lab)]; });
