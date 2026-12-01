@@ -152,6 +152,9 @@ public class MainActivity extends Activity {
         return new String(b.toByteArray(), "UTF-8");
     }
 
+    private String curHtml = null;
+    private long lastCheck = 0;
+
     private void loadUi() {
         String html = null;
         final java.io.File cache = new java.io.File(getFilesDir(), "app.html");
@@ -160,12 +163,23 @@ public class MainActivity extends Activity {
             try { html = readAll(getAssets().open("index.html")); } catch (Exception e) { html = "<p>Erreur</p>"; }
         }
         web.loadDataWithBaseURL(BASE, html, "text/html", "utf-8", null);
-        final String current = html;
+        curHtml = html;
+        checkUi();
+    }
+
+    // V84: kanchoufo wach kayna version jdida dyal l'interface — f l7el dyal l'app w kol mra katrje3 (onResume), ma ktar mn mra f 2 d9aye9.
+    private void checkUi() {
+        final long now = System.currentTimeMillis();
+        if (now - lastCheck < 120000) return;
+        lastCheck = now;
+        final java.io.File cache = new java.io.File(getFilesDir(), "app.html");
+        final String current = curHtml;
         new Thread(new Runnable() {
             public void run() {
                 try {
-                    java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(UI_URL).openConnection();
+                    java.net.HttpURLConnection h = (java.net.HttpURLConnection) new java.net.URL(UI_URL + "&t=" + now).openConnection();
                     h.setInstanceFollowRedirects(true);
+                    h.setUseCaches(false);
                     h.setConnectTimeout(15000);
                     h.setReadTimeout(30000);
                     if (h.getResponseCode() != 200) return;
@@ -175,13 +189,19 @@ public class MainActivity extends Activity {
                     o.write(fresh.getBytes("UTF-8"));
                     o.close();
                     runOnUiThread(new Runnable() {
-                        public void run() { web.loadDataWithBaseURL(BASE, fresh, "text/html", "utf-8", null); }
+                        public void run() { curHtml = fresh; web.loadDataWithBaseURL(BASE, fresh, "text/html", "utf-8", null); }
                     });
                 } catch (Exception e) {
-                    // ma kaynch internet: kanb9aw b l version li 3ndna
+                    lastCheck = 0; // ma kaynch internet: n3awdo f lmra jaya
                 }
             }
         }).start();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null && curHtml != null) checkUi();
     }
 
     private boolean openExternal(Uri u) {
