@@ -876,7 +876,7 @@ function vAccount() {
       '<button type="button" id="ac-nt"><span class="mi">' + ic('bell') + '</span><span class="mt">' + t('Mes notifications') + '<small>' + t('Historique des alertes reçues') + '</small></span>' + ic('chev', 'chev') + '</button>' +
       '<button type="button" id="ac-ts"><span class="mi">' + ic('send') + '</span><span class="mt">' + t('Tester les notifications') + '<small>' + t('Envoie une notification sur ce téléphone') + '</small></span>' + ic('chev', 'chev') + '</button></div>' +
     '<div class="mlist"><button type="button" class="danger" id="ac-lo"><span class="mi">' + ic('logout') + '</span><span class="mt">' + t('Se déconnecter') + '</span></button></div>' +
-    '<div class="muted small" style="text-align:center;margin:10px 0 4px">Interface V122</div>' +
+    '<div class="muted small" style="text-align:center;margin:10px 0 4px">Interface V123</div>' +
     '<p class="note center">TIMEDIA · ' + t('Une seule équipe, un seul objectif : faire grandir nos clients.') + '</p>');
   $('ac-ph').onclick = pickPhoto; $('ac-ph2').onclick = pickPhoto;
   $('ac-lg').onclick = langModal; $('ac-th').onclick = themeModal;
@@ -3165,17 +3165,39 @@ function vSuivi(kind) {
 /* ---- Charges dyal l'équipe ---- */
 function vTeamCh() {
   loadAdmin(function (d) {
-    var m = d.m, cp = d.comPaid || {};
-    var row = function (lab, due, paid, sub) { var r = Math.max(0, due - paid); return '<div class="tcr"><div class="fh"><b>' + lab + '</b><span class="pill ' + (r ? 'wait' : 'ok') + '">' + (r ? t('Reste {v}', { v: dh(r) }) : t('Payé')) + '</span></div><div class="small muted">' + (sub ? sub + ' · ' : '') + t('Dû {a} · payé {b}', { a: dh(due), b: dh(paid) }) + '</div><div class="rc-b"><div style="width:' + (due ? Math.min(100, Math.round(paid / due * 100)) : 0) + '%"></div></div></div>'; };
-    var sal = (m.salers || []).filter(function (s) { return s.com; });
-    var payees = [['Media buyer', 'Media buyer'], ['Montage vidéo', t('Montage vidéo')]].concat((S.refs.salers || []).map(function (n) { return ['com:' + n, t('Commission {n}', { n: n })]; }));
-    S.tpay = S.tpay || payees[0][0];
+    var m = d.m, cp = d.comPaid || {}, td = d.teamDue || { rows: [], total: 0, tarif: {} }, T = td.tarif || {};
+    S.tcOpen = S.tcOpen || {};
+    // V123: chaque ligne = ce qui est dû ce mois (calculé depuis les commandes) + le détail commande par commande.
+    var sub = function (r) {
+      if (r.k === 'Montage vidéo') return t('{a} vidéo(s) 3 hook × {p} + {b} vidéo(s) simple(s) × {q}', { a: r.n3, p: T.m3, b: r.n1, q: T.m1 });
+      if (r.k === 'UGC') return t('{n} UGC × {p}', { n: r.n, p: T.ugc });
+      if (r.k === 'Vidéo IA') return t('{n} vidéo(s) IA × {p}', { n: r.n, p: T.ia });
+      if (r.k === 'Affiches') return t('{n} affiche(s) × {p}', { n: r.n, p: T.aff });
+      if (r.k === 'Voix off') return t('{n} voix off × {p}', { n: r.n, p: T.vo });
+      if (r.k === 'Media buyer') return t('{n} commande(s) d\'Ilham', { n: r.n });
+      return t('{n} commandes', { n: r.n });
+    };
+    var row = function (r, i) {
+      var rest = Math.max(0, r.due - r.paid), op = !!S.tcOpen[r.k];
+      return '<div class="tcr"><div class="fh"><b>' + esc(r.k.indexOf('com:') === 0 ? t('Commission {n}', { n: r.saler }) : t(r.lab)) + '</b><span class="pill ' + (rest ? 'wait' : 'ok') + '">' + (rest ? t('Reste {v}', { v: dh(rest) }) : r.due ? t('Payé') : '—') + '</span></div>' +
+        '<div class="small muted">' + esc(sub(r)) + ' · ' + t('Dû {a} · payé {b}', { a: dh(r.due), b: dh(r.paid) }) + '</div>' +
+        '<div class="rc-b"><div style="width:' + (r.due ? Math.min(100, Math.round(r.paid / r.due * 100)) : 0) + '%"></div></div>' +
+        (r.items.length ? '<button type="button" class="link small tcdet" data-k="' + esc(r.k) + '" style="justify-self:start">' + (op ? t('Masquer le détail') : t('Voir le détail ({n})', { n: r.items.length })) + '</button>' +
+          (op ? '<div class="tbox"><table><thead><tr><th>' + t('Date') + '</th><th>' + t('Client') + '</th><th>' + t('Détail') + '</th><th class="n">' + t('Montant') + '</th></tr></thead><tbody>' +
+            r.items.map(function (x) { return '<tr><td>' + esc(x.date.slice(8, 10) + '/' + x.date.slice(5, 7)) + '</td><td>' + esc(x.client || '—') + '<br><small class="muted">' + esc(x.saler) + '</small></td><td>' + esc(x.txt) + '</td><td class="n">' + n0(x.amt) + '</td></tr>'; }).join('') +
+            '<tr><td colspan="3"><b>' + t('Total') + '</b></td><td class="n"><b>' + n0(r.due) + '</b></td></tr></tbody></table></div>' : '') : '') + '</div>';
+    };
+    var rows = td.rows.filter(function (r) { return r.due || r.paid; });
+    var payees = td.rows.map(function (r) { return [r.k, r.k.indexOf('com:') === 0 ? t('Commission {n}', { n: r.saler }) : t(r.lab)]; });
+    (S.refs.salers || []).forEach(function (n) { if (!payees.some(function (p) { return p[0] === 'com:' + n; })) payees.push(['com:' + n, t('Commission {n}', { n: n })]); });
+    if (!payees.some(function (p) { return p[0] === S.tpay; })) S.tpay = payees[0][0];
     show(backTitle(t('Charges équipe'), esc(moisLabel(m.mois)), moisPicker()) +
-      '<div class="panel rcard">' + row('Media buyer', m.mb, m.mbP || 0, t('lancement des ads')) + row(t('Montage vidéo'), m.video, m.vidP || 0, t('coût des vidéos')) +
-        sal.map(function (s) { return row(t('Commission {n}', { n: esc(s.n) }), s.com, cp[s.n] || 0, t('{n} commandes', { n: s.cmd })); }).join('') + '</div>' +
+      '<div class="panel rcard"><div class="fh" style="margin-bottom:6px;display:flex;justify-content:space-between;gap:12px"><b>' + t('Total dû ce mois') + '</b><b>' + dh(td.total) + '</b></div>' +
+        (rows.length ? rows.map(row).join('') : '<div class="muted small">' + t('Aucune commande vérifiée ce mois-ci.') + '</div>') + '</div>' +
       '<form class="panel form" id="f"><div class="full grp">' + t('Enregistrer un paiement') + '</div><div class="full">' + chips('tp', payees, S.tpay) + '</div>' +
       '<label>' + t('Montant') + '<input name="montant" type="number" min="1" inputmode="numeric" required></label><label>' + t('Date') + '<input name="date" type="date" value="' + new Date().toISOString().slice(0, 10) + '"></label>' +
       '<label class="full">' + t('Note (facultatif)') + '<input name="note"></label><div class="full" id="ferr"></div><button class="pri big full" id="send">' + t('Enregistrer') + '</button></form>');
+    document.querySelectorAll('.tcdet').forEach(function (b) { b.onclick = function () { S.tcOpen[b.dataset.k] = !S.tcOpen[b.dataset.k]; vTeamCh(); }; });
     bindChips('tp', function (k) { S.tpay = k; });
     $('f').onsubmit = function (e) {
       e.preventDefault(); var f = this, k = S.tpay, isCom = k.indexOf('com:') === 0; $('send').disabled = true;
