@@ -2637,7 +2637,7 @@ function vSadCli() {
     // ---- Pourquoi peu aujourd'hui
     if (s.mY >= 6 && s.mT < s.mY * 0.4 && new Date().getHours() >= 15) H += sec('❓ علاش اليوم قليل؟', '<div class="small">ميساجات اليوم (' + s.mT + ') قل بزاف على البارح (' + s.mY + '). ' + (st[0] !== 'g' ? 'السبب: الإعلان ' + st[1] + '.' : 'البيدجي ديال النهار يقدر يكون تصرف بكري، ولا الناس قل تفاعلهم مع الفيديو. إلا بقا هكا غدا، علمي الإدارة.') + '</div>');
     box.innerHTML = H + sadDetBlocks(d);
-    var msgTxt = 'السلام عليكم 👋\nالنتائج ديال الإعلان ديالك (' + g.name + '):\n📩 اليوم: ' + s.mT + ' ميساج\n📊 من ' + fd(g.ps) + ': ' + n0(g.pmsg) + ' ميساج\n' + (T.msg ? '⭐ ' + Math.round(ser2) + ' % من الناس دخلو فهضرة\n' : '') + (g.left !== null && g.left >= 0 ? '⏳ باقي ' + g.left + ' أيام\n' : '') + '\nTIMEDIA';
+    var msgTxt = 'السلام عليكم 👋\nالنتائج ديال الإعلان ديالك (' + g.name + '):\n📩 اليوم: ' + s.mT + ' ميساج\n📊 من ' + fd(g.ps) + ': ' + n0(g.pmsg) + ' ميساج\n' + (T.msg ? '⭐ ' + Math.round(ser2) + ' % من الناس دخلو فهضرة\n' : '') + (g.left !== null && g.left >= 0 ? '⏳ باقي ' + g.left + ' أيام\n' : '') + ((d.ads || []).filter(function (a) { return a.pv; }).slice(0, 1).map(function (a) { return '\n👀 شوف الإعلان ديالك مباشرة عند Meta:\n' + a.pv + '\n'; }).join('')) + '\nTIMEDIA';
     if ($('swa')) $('swa').onclick = function () { sadWa(msgTxt, cTel); };
     if ($('sren')) $('sren').onclick = function () { sadWa('السلام عليكم 👋\nالإعلان ديالك (' + g.name + ') جاب ' + n0(g.pmsg) + ' ميساج' + (T.msg ? '، و' + Math.round(ser2) + ' % منهم دخلو فهضرة' : '') + '.\n' + (g.left > 0 ? 'باقي ' + g.left + ' أيام فالفترة.' : 'الفترة سالات.') + '\nواش نعاودو نطلقوه باش ما يوقفوش الميساجات؟ 🚀\nTIMEDIA', cTel); };
     if ($('spdf')) $('spdf').onclick = function () { var b = this, lab = b.innerHTML; b.disabled = true; b.innerHTML = t('Préparation du PDF…');
@@ -2966,6 +2966,14 @@ function actReportPdf(g, T, d, probs, goods, lvl, recos, lang) {
       rg.slice(0, 6).map(function (x) { return bar(x[0], x[2], rmx, num(x[2]), ct); }).join('') +
       (rg.length ? '<div style="font-size:11px;color:#8A8490;margin-top:4px">' + L('Nombre de personnes touchées par région.', 'عدد الناس اللي شافو الإعلان فكل جهة.') + '</div>' : '')));
   }
+  // V118: preuve Meta — lien officiel (facebook.com) de chaque publicité, cliquable dans le PDF.
+  var pvs = (d.ads || []).filter(function (a) { return a.pv; }).slice(0, 3);
+  if (pvs.length) { var cm = '#1877F2';
+    blocks.push(h2(L('Votre publicité, vue directement chez Meta', 'الإعلان ديالك، شوفو مباشرة عند Meta')) + card(
+      '<div style="font-size:13px;color:#3F3A44;margin-bottom:10px">' + L('Ce lien officiel est fourni par Meta (facebook.com) : il affiche votre publicité exactement comme les gens la voient sur Facebook et Instagram.', 'هاد الرابط رسمي، كتعطيه Meta، من الموقع ديالها <bdi dir="ltr">facebook.com</bdi>. كيبين ليك الإعلان ديالك بالضبط كيفما كيشوفوه الناس فـ Facebook وInstagram.') + '</div>' +
+      pvs.map(function (a) { return '<div style="display:flex;align-items:center;gap:10px;background:' + cm + '10;border:1px solid ' + cm + '40;border-radius:12px;padding:10px 12px;margin-bottom:8px"><div style="flex:0 0 30px;height:30px;border-radius:50%;background:' + cm + ';color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:Arial">f</div><div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:700">' + e(a.n || L('Publicité', 'الإعلان')) + '</div><div data-pdflink="' + e(a.pv) + '" style="font-size:13px;color:' + cm + ';text-decoration:underline;direction:ltr;text-align:' + (ar ? 'right' : 'left') + ';word-break:break-all">' + e(a.pv) + '</div></div></div>'; }).join('') +
+      '<div style="font-size:11px;color:#8A8490">' + L('Cliquez sur le lien pour ouvrir la publicité.', 'كليكي على الرابط باش يتحل الإعلان.') + '</div>'));
+  }
   // 6. Verdict + recommandations
   var vcol = lvl === 'g' ? '#16A34A' : lvl === 'o' ? '#D97706' : '#DC2626';
   blocks.push('<div style="border-radius:16px;padding:14px 18px;background:' + vcol + '14;border:1px solid ' + vcol + '55"><div style="font-size:17px;font-weight:800;color:' + vcol + '">' + (lvl === 'g' ? L('La campagne fonctionne bien', 'الحملة خدامة مزيان') : lvl === 'o' ? L('Bonne base, un point à améliorer', 'أساس مزيان، كاين نقطة خاصها تتحسن') : L('La campagne a besoin d\'ajustements', 'الحملة محتاجة تعديلات')) + '</div>' +
@@ -3003,7 +3011,8 @@ function actReportPdf(g, T, d, probs, goods, lvl, recos, lang) {
     .then(function () { return document.fonts && document.fonts.ready; })
     .then(function () {
       var pdf = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' }), pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight();
-      return pages.reduce(function (pr, p, i) { return pr.then(function () { return window.html2canvas(p, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false }).then(function (c) { if (i) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, pw, ph); }); }); }, Promise.resolve())
+      return pages.reduce(function (pr, p, i) { return pr.then(function () { var pr0 = p.getBoundingClientRect(), lk = [].map.call(p.querySelectorAll('[data-pdflink]'), function (el) { var r = el.getBoundingClientRect(); return [el.getAttribute('data-pdflink'), r.left - pr0.left, r.top - pr0.top, r.width, r.height]; });
+          return window.html2canvas(p, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false }).then(function (c) { if (i) pdf.addPage(); pdf.addImage(c.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, pw, ph); lk.forEach(function (l) { pdf.link(l[1] * pw / W, l[2] * ph / H, l[3] * pw / W, l[4] * ph / H, { url: l[0] }); }); }); }); }, Promise.resolve())
         .then(function () { done(); return pdf.output('datauristring').split(',')[1]; });
     }).catch(function (er) { done(); throw er; });
 }
