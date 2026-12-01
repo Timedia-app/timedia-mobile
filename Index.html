@@ -2471,7 +2471,7 @@ function vActives() {
 function showR(h) { show('<div dir="rtl" class="rtlv">' + h + '</div>'); }
 function vSalerAds() {
   var draw = function (r) {
-    if (!r || !r.rows.length) { showR(backTitle('الإعلانات ديالي', 'الإعلانات اللي خدامين دابا') + '<div class="panel empty">' + (r ? 'حتى إعلان ما خدام دابا.' : 'ما قدرناش نجيبو الإعلانات دابا.') + '</div>'); return; }
+    if (!r || !r.rows.length) { showR(backTitle('الإعلانات ديالي', 'الإعلانات اللي خدامين دابا') + '<div class="panel empty">' + (r ? 'حتا إعلان ما خدام دابا.' : 'ما قدرناش نجيبو الإعلانات دابا.') + '</div>'); return; }
     var cs = actClients(r.rows), col = actCol(S.nom); S.sadGroups = {}; cs.forEach(function (c) { S.sadGroups[c.k] = c; });
     var s = actSum(r.rows);
     showR(backTitle('الإعلانات ديالي', r.rows.length + ' إعلان خدام · تحديث ' + r.at) +
@@ -2489,7 +2489,7 @@ function sadLeft(l) { if (l === null || l === undefined) return ''; var c = l < 
 // V107: diagramme dyal les messages nhar b nhar (période dyal la commande).
 function sadBars(g) {
   var td = actToday(), mx = Math.max.apply(null, g.days.map(function (x) { return x[1] || 0; }).concat([1]));
-  return '<div class="panel"><h3 class="ach3">📊 الميساجات نهار بنهار <small>من ' + fd(g.ps) + ' حتى ' + fd(g.pe) + '</small></h3><div class="acg3" id="sbars">' + g.days.map(function (x) {
+  return '<div class="panel"><h3 class="ach3">📊 الميساجات نهار بنهار <small>من ' + fd(g.ps) + ' حتا ' + fd(g.pe) + '</small></h3><div class="acg3" id="sbars">' + g.days.map(function (x) {
     var fut = x[1] === null, isT = x[0] === td;
     return '<div class="acgc' + (fut ? ' fut' : '') + (isT ? ' tod' : '') + '"><small>' + (fut ? '' : x[1]) + '</small><span><i style="height:' + (fut ? 100 : Math.max(2, Math.round(x[1] / mx * 100))) + '%"></i></span><em>' + (isT ? 'اليوم' : esc(x[0].slice(8, 10) + '/' + x[0].slice(5, 7))) + '</em></div>';
   }).join('') + '</div></div>';
@@ -2525,18 +2525,18 @@ function sadDetBlocks(d) {
       (a.body ? '<p dir="auto">' + esc(a.body) + '</p>' : '') +
       (a.pv ? '<a class="btn ghost small acpv" href="' + esc(a.pv) + '" target="_blank" rel="noopener">' + ic('eye') + ' شوفي الإعلان</a>' : '') + '</div></div>';
   }).join('') + '</div>');
-  // ---- Vidéo
+  // ---- Vidéo (V115: kolchi m7sob mn nafs l3adad bach ma ykounch t3arod)
   if (T.v3) {
-    var steps = [['3 ثواني اللولين', T.v3], ['الربع ديال الفيديو', T.p25], ['النص', T.p50], ['3 أرباع', T.p75], ['حتى اللخر', T.p100]];
+    var bs = [['وصلو للربع ديال الفيديو', T.p25], ['وصلو للنص ديال الفيديو', T.p50], ['وصلو لـ 3 أرباع', T.p75], ['كملو الفيديو كامل', T.p100]];
     H += scard('#2563EB', '🎥 الفيديو: واش كيشد الناس؟', 'شحال من واحد كيبقى يتفرج',
-      tiles([[Math.round(hook) + ' %', 'كيتفرجو 3 ثواني اللولين'], [pct(T.p100, T.v3) + ' %', 'كيكملو حتى اللخر'], [(T.avgT || 0) + ' ث', 'الوقت المتوسط ديال الفرجة']]) +
-      '<div class="acage">' + steps.map(function (x) { return hbar(x[0], x[1], T.v3, pct(x[1], T.v3) + ' %'); }).join('') + '</div>');
+      tiles([[n0(T.v3), 'تفرجو فـ 3 ثواني اللولين'], [(Math.round(hook * 10) / 10) + ' %', 'من اللي شافو الإعلان، وقفو عليه 3 ثواني'], [(T.avgT || 0) + ' ث', 'الوقت المتوسط ديال الفرجة']]) +
+      '<div class="scsub">من بين <bdi dir="ltr">' + n0(T.v3) + '</bdi> اللي تفرجو 3 ثواني:</div><div class="acage">' + bs.map(function (x) { return hbar(x[0], x[1], T.v3, pct(x[1], T.v3) + ' %'); }).join('') + '</div>');
   }
   // ---- Hdra
   if (T.imp) {
-    var fn = [['شافو الإعلان', T.imp], ['كليكاو', T.clk], ['بداو الهضرة', T.msg], ['2 ميساجات ولا كثر', T.d2], ['3 ميساجات ولا كثر', T.d3]];
-    H += scard('#EA580C', '💬 واش الناس كيهضرو؟', 'من الإعلان حتى الهضرة',
-      tiles([[Math.round(ser2) + ' %', 'دخلو فهضرة (2 ميساجات+)'], [pct(T.d3, T.msg) + ' %', 'هضرة حقيقية (3 ميساجات+)'], [(T.blk || 0), 'بلوكاو الكونط']]) +
+    var fn = [['شافو الإعلان', T.imp], ['كليكاو', T.clk], ['بداو الهضرة', T.msg], ['جوج ميساجات ولا كثر', T.d2], ['3 ميساجات ولا كثر', T.d3]];
+    H += scard('#EA580C', '💬 واش الناس كيهضرو؟', 'من الإعلان حتا الهضرة',
+      tiles([[Math.round(ser2) + ' %', 'دخلو فهضرة: جوج ميساجات ولا كثر'], [pct(T.d3, T.msg) + ' %', 'هضرة حقيقية: 3 ميساجات ولا كثر'], [(T.blk || 0), 'بلوكاو الكونط']]) +
       '<div class="acfun">' + fn.map(function (x, i) { return '<div><b>' + n0(x[1]) + '</b><span>' + x[0] + '</span>' + (i ? '<em>' + pct(x[1], fn[i - 1][1]) + ' %</em>' : '') + '</div>'; }).join('') + '</div>' +
       '<div class="muted small">Meta كتشوف غير شكون بدا الهضرة، ما كتشوفش واش الكليون جاوب فالواتساب ديالو.</div>');
   }
@@ -2574,7 +2574,7 @@ function vSadCli() {
   var SC = { '🧭': '#0284C7', '💬': '#D97706', '📤': '#16A34A', '👥': '#DB2777', '🕐': '#4F46E5', '❓': '#64748B' };
   var sec = function (title, body) { var c = '#475569'; Object.keys(SC).forEach(function (k) { if (title.indexOf(k) === 0) c = SC[k]; }); return scard(c, title, '', body); };
   showR(backTitle('<span dir="auto">' + esc(sadNm(g.name)[0]) + '</span>', (sadNm(g.name)[1] ? '<span dir="auto">' + esc(sadNm(g.name)[1]) + '</span> · ' : '') + (g.rows[0].last && g.rows[0].last.service ? esc(g.rows[0].last.service) + ' · ' : '') + 'بدات ' + fd(g.ps)) +
-    '<div class="achero2" style="--sc:' + col + '"><div class="ahhead"><div class="ach"><span>النهار ' + g.done + ' من ' + g.tot + ' · من ' + fd(g.ps) + ' حتى ' + fd(g.pe) + '</span>' + sadLeft(g.left) + '</div><div class="acpb"><i style="width:' + pc + '%"></i></div></div><div class="ahbody">' +
+    '<div class="achero2" style="--sc:' + col + '"><div class="ahhead"><div class="ach"><span>النهار ' + g.done + ' من ' + g.tot + ' · من ' + fd(g.ps) + ' حتا ' + fd(g.pe) + '</span>' + sadLeft(g.left) + '</div><div class="acpb"><i style="width:' + pc + '%"></i></div></div><div class="ahbody">' +
       '<div id="sday"></div>' +
       '<div class="ahgrid"><div class="aht k2"><span>📊 المجموع</span><b>' + n0(g.pmsg) + '</b><small>ميساج فـ ' + g.done + ' أيام</small></div>' +
       '<div class="aht k3"><span>💵 الكوست ديال الميساج</span><b>' + (hasB && g.pmsg ? actUsd(g.cpm) : '–') + '</b><small>' + (hasB ? 'البيدجي ديال الكليون: ' + actUsd(bud) + ' فالنهار' : 'البيدجي ديال الكوموند ما كاينش') + '</small></div></div>' +
@@ -2587,7 +2587,7 @@ function vSadCli() {
     var box = $('sdet'); if (!box || S.view !== 'sadcli') return;
     if (!d || !d.tot) { box.innerHTML = sec('🧭 شنو ندير دابا؟', '<div class="muted small">مازال ما كايناش معلومات كافية.</div>'); return; }
     var T = d.tot, hook = T.imp && T.v3 ? T.v3 / T.imp * 100 : 0, ser2 = T.msg ? T.d2 / T.msg * 100 : 0, fq = Math.round((T.freq || 0) * 10) / 10, H = '';
-    if ($('sq') && T.msg) $('sq').innerHTML = '<div class="aht k4"><div class="ahrow"><span>⭐ الكاليتي ديال الميساجات</span><b>' + Math.round(ser2) + ' %</b></div><div class="ahbar"><i style="width:' + Math.min(100, Math.round(ser2)) + '%"></i></div><small>' + n0(T.d2) + ' من ' + n0(T.msg) + ' دخلو فهضرة (صيفطو 2 ميساجات ولا كثر)</small></div>';
+    if ($('sq') && T.msg) $('sq').innerHTML = '<div class="aht k4"><div class="ahrow"><span>⭐ الكاليتي ديال الميساجات</span><b>' + Math.round(ser2) + ' %</b></div><div class="ahbar"><i style="width:' + Math.min(100, Math.round(ser2)) + '%"></i></div><small>' + n0(T.d2) + ' من ' + n0(T.msg) + ' دخلو فهضرة، يعني صيفطو جوج ميساجات ولا كثر</small></div>';
     // ---- Décision
     var lv, ti, why, say, probs = [];
     if ((T.imp > 2000 && T.ctr < 1) || (hook && hook < 15) || fq > 3.5) {
@@ -2602,8 +2602,8 @@ function vSadCli() {
       probs.push([why, 'Prévoir une nouvelle vidéo', 'video']);
     } else {
       lv = 'g'; ti = '🟢 خلي الفيديو يكمل';
-      why = 'الإعلان خدام مزيان والناس مازال كيتفاعلو معاه. ما كاين حتى سبب باش نبدلوه دابا.';
-      say = '«الإعلان خدام مزيان. جاوك ' + n0(g.pmsg) + ' ميساج حتى ل دابا. جاوب بالزربة باش ما يضيعوش.»';
+      why = 'الإعلان خدام مزيان والناس مازال كيتفاعلو معاه. ما كاين حتا سبب باش نبدلوه دابا.';
+      say = '«الإعلان خدام مزيان. جاوك ' + n0(g.pmsg) + ' ميساج حتا ل دابا. جاوب بالزربة باش ما يضيعوش.»';
     }
     H += sec('🧭 شنو ندير دابا؟', '<div class="sdec ' + lv + '"><b>' + ti + '</b><p>' + esc(why) + '</p><div class="ssay"><b>قولي للكليون:</b> ' + esc(say) + '</div></div>');
     // ---- Qualité
@@ -2612,15 +2612,15 @@ function vSadCli() {
       if (ser2 >= 40) ql.push(['✓', Math.round(ser2 / 10) + ' من كل 10 كيدخلو فهضرة، هادي نسبة مزيانة.']);
       else if (ser2 >= 25) ql.push(['✓', Math.round(ser2 / 10) + ' من كل 10 كيدخلو فهضرة، نسبة عادية.']);
       else ql.push(['⚠️', 'غير ' + Math.round(ser2) + ' % اللي كيكملو الهضرة. هادي نسبة ضعيفة.']);
-      if (ser2 < 40) ql.push(['⚠️', 'بزاف ديال الناس كيصيفطو ميساج واحد وكيسكتو. ملي الكليون كيجاوب بالزربة (أقل من 5 دقايق) وبميساج ترحيب واضح فيه الثمن، الكاليتي كتطلع.']);
+      if (ser2 < 40) ql.push(['⚠️', 'بزاف ديال الناس كيصيفطو ميساج واحد وكيسكتو. ملي الكليون كيجاوب بالزربة، فأقل من 5 دقايق، وبميساج ترحيب واضح فيه الثمن، الكاليتي كتطلع.']);
       if (T.blk) ql.push(['⚠️', T.blk + ' بلوكاو الكونط. يقدر يكون الميساج ديال الترحيب طويل ولا الإعلان ماشي واضح.']);
       H += sec('💬 علاش الكاليتي ' + Math.round(ser2) + ' %؟', ql.map(function (x) { return '<div class="sli"><span>' + x[0] + '</span><span>' + esc(x[1]) + '</span></div>'; }).join(''));
     }
     // ---- Statut
-    var ads = d.ads || [], st = ads.some(function (a) { return a.st === 'ACTIVE'; }) ? ['g', 'خدام ✓', 'ما كاين حتى مشكل مع Meta.'] : ads.some(function (a) { return /DISAPPROVED|WITH_ISSUES/.test(a.st); }) ? ['r', 'مرفوض', 'Meta رفضات الإعلان. قولي للكليون: «كنصلحو الإعلان دابا ونعاودو نطلقوه.» وعلمي الإدارة.'] : ads.some(function (a) { return /PENDING|IN_PROCESS/.test(a.st); }) ? ['o', 'فالمراجعة', 'الإعلان فالمراجعة عند Meta. قولي للكليون: «الإعلان غادي يخدم فشي ساعات.»'] : ['o', 'واقف', 'الإعلان واقف دابا.'];
+    var ads = d.ads || [], st = ads.some(function (a) { return a.st === 'ACTIVE'; }) ? ['g', 'خدام ✓', 'ما كاين حتا مشكل مع Meta.'] : ads.some(function (a) { return /DISAPPROVED|WITH_ISSUES/.test(a.st); }) ? ['r', 'مرفوض', 'Meta رفضات الإعلان. قولي للكليون: «كنصلحو الإعلان دابا ونعاودو نطلقوه.» وعلمي الإدارة.'] : ads.some(function (a) { return /PENDING|IN_PROCESS/.test(a.st); }) ? ['o', 'فالمراجعة', 'الإعلان فالمراجعة عند Meta. قولي للكليون: «الإعلان غادي يخدم فشي ساعات.»'] : ['o', 'واقف', 'الإعلان واقف دابا.'];
     H += '<div class="panel"><div class="ach"><h3 class="ach3">📢 الإعلان</h3><span class="sst ' + st[0] + '">' + st[1] + '</span></div><div class="muted small">' + esc(st[2]) + '</div></div>';
     // ---- Renouvellement
-    if (g.left !== null && g.left <= 2) H += '<div class="sren"><b>🔄 ' + (g.left < 0 ? 'الفترة سالات' : 'وقت التجديد: ' + (g.left === 0 ? 'اليوم آخر نهار' : 'باقي ' + g.left + ' أيام')) + '</b><div class="small">الكليون جاتو ' + n0(g.pmsg) + ' ميساج. هادا هو الوقت باش تقترحي عليه يعاود.</div><button type="button" class="btn swa" id="sren">صيفطي Message التجديد فواتساب</button></div>';
+    if (g.left !== null && g.left <= 2) H += '<div class="sren"><b>🔄 ' + (g.left < 0 ? 'الفترة سالات' : 'وقت التجديد: ' + (g.left === 0 ? 'اليوم آخر نهار' : 'باقي ' + g.left + ' أيام')) + '</b><div class="small">الكليون جاتو <bdi dir="ltr">' + n0(g.pmsg) + '</bdi> ميساج. هادا هو الوقت باش تقترحي عليه يعاود.</div><button type="button" class="btn swa" id="sren">صيفطي Message التجديد فواتساب</button></div>';
     // ---- Envoyer au client
     H += sec('📤 صيفطي النتائج للكليون', (cTel ? '<div class="muted small">📞 ' + esc(cTel) + '</div>' : '<div class="muted small">النمرة ديال الكليون ما كايناش فالكوموند: غادي تختاري الكونطاكت فواتساب.</div>') + '<button type="button" class="btn swa" id="swa">Message فيه الأرقام ديال اليوم</button><button type="button" class="btn ghost" id="spdf">الرابور PDF بالعربية</button>');
     // ---- Audience
