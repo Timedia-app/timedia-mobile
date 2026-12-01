@@ -158,6 +158,8 @@ public class MainActivity extends Activity {
     private void loadUi() {
         String html = null;
         final java.io.File cache = new java.io.File(getFilesDir(), "app.html");
+        // V85: ila t9ada l'APK mn ba3d ma t7fdat l'interface, kanmes7o l'cache (l'interface li f l'APK jdida ktar).
+        try { long inst = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime; if (cache.exists() && cache.lastModified() < inst) cache.delete(); } catch (Exception e) { }
         try { if (cache.exists()) html = readAll(new java.io.FileInputStream(cache)); } catch (Exception e) { html = null; }
         if (html == null) {
             try { html = readAll(getAssets().open("index.html")); } catch (Exception e) { html = "<p>Erreur</p>"; }
