@@ -2393,14 +2393,15 @@ function actToday() { return new Date().toISOString().slice(0, 10); }
 var ACT_COL = { salwa: '#EE7B4F', ilham: '#E9A100', maddah: '#65A30D', timedia: '#DC2626', talkify: '#7C3AED' };
 function actCol(n) { var k = String(n || '').toLowerCase().split(' ')[0]; if (ACT_COL[k]) return ACT_COL[k]; if (!k) return '#64748B'; var h = 0; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) % 360; return 'hsl(' + h + ',65%,45%)'; }
 function actSum(rows) {
-  var o = { n: rows.length, bud: 0, sp: 0, msg: 0, mT: 0, mY: 0 };
-  rows.forEach(function (x) { o.bud += x.bDay || 0; o.sp += x.spentCli || 0; o.msg += x.msg || 0; o.mT += x.mT || 0; o.mY += x.mY || 0; });
-  o.cpm = o.msg ? o.sp / o.msg : 0; return o;
+  var o = { n: rows.length, bud: 0, sp: 0, msg: 0, mT: 0, mY: 0 }, spc = 0, allF = rows.length && rows.every(function (x) { return x.fol; });
+  // V121: les followers ne se mélangent pas aux messages (sauf si toutes les lignes sont des campagnes followers).
+  rows.forEach(function (x) { o.bud += x.bDay || 0; o.sp += x.spentCli || 0; if (x.fol && !allF) return; spc += x.spentCli || 0; o.msg += x.msg || 0; o.mT += x.mT || 0; o.mY += x.mY || 0; });
+  o.cpm = o.msg ? spc / o.msg : 0; return o;
 }
 // Kanjam3o les campagnes dyal nfs la page Facebook = client wa7ed (ex. clini 1..5 greff).
 function actClients(rows) {
   var m = {}, out = [], td = actToday();
-  rows.forEach(function (x) { var k = x.page || ('c:' + (x.client || x.camp)); if (!m[k]) { m[k] = { k: (x.saler || '') + '|' + k, rows: [] }; out.push(m[k]); } m[k].rows.push(x); });
+  rows.forEach(function (x) { var k = (x.page || ('c:' + (x.client || x.camp))) + (x.fol ? '|fol' : ''); if (!m[k]) { m[k] = { k: (x.saler || '') + '|' + k, rows: [] }; out.push(m[k]); } m[k].rows.push(x); });
   out.forEach(function (g) {
     var cl = g.rows.filter(function (x) { return x.client; })[0], nm = '';
     if (cl) nm = cl.client;
@@ -2414,7 +2415,7 @@ function actClients(rows) {
       if (!nm) nm = g.rows[0].camp;
     }
     var pb = g.rows[0].pub; if (pb && g.rows.every(function (x) { return x.pub === pb; }) && nm.toLowerCase().indexOf(pb.toLowerCase()) < 0) nm += ' · ' + pb;
-    g.name = nm; g.saler = g.rows[0].saler || ''; g.clk = g.rows.every(function (x) { return x.clk; });
+    g.name = nm; g.saler = g.rows[0].saler || ''; g.clk = g.rows.every(function (x) { return x.clk; }); g.fol = g.rows.every(function (x) { return x.fol; }); if (g.fol && !/follow/i.test(g.name)) g.name += ' – Followers IG';
     // Période de la commande : du début jusqu'au dernier jour payé (jours), sinon jusqu'à la fin / aujourd'hui.
     var ps = '', pe = '', ser = {};
     g.rows.forEach(function (x) {
@@ -2460,7 +2461,7 @@ function vActives() {
           '<div><b>' + s.mT + '</b><span>' + t('messages auj.') + '</span></div></div></summary>' +
           '<div class="acl2">' + cs.map(function (c) {
             return '<button type="button" class="acrow" data-k="' + esc(c.k) + '"><div class="acrn"><b>' + esc(c.name) + '</b><small>' + actLeft(c.left) + (c.end ? ' <em>' + t('fin {d}', { d: fd(c.end) }) + '</em>' : '') + (c.rows.length > 1 ? ' <em>· ' + t('{n} campagnes', { n: c.rows.length }) + '</em>' : '') + '</small></div>' +
-              '<div class="acrv"><b>' + c.sum.mT + '</b><small>' + t('msg auj.') + '</small></div><span class="acrc">' + ic('chev') + '</span></button>';
+              '<div class="acrv"><b>' + c.sum.mT + '</b><small>' + (c.fol ? 'followers auj.' : t('msg auj.')) + '</small></div><span class="acrc">' + ic('chev') + '</span></button>';
           }).join('') + '</div></details>';
       }).join('') : '<div class="panel empty">' + t('Aucune campagne active.') + '</div>'));
     document.querySelectorAll('details.acsal').forEach(function (d) { d.addEventListener('toggle', function () { if (d.open) { S.actOpen = d.dataset.sal; document.querySelectorAll('details.acsal').forEach(function (o) { if (o !== d) o.open = false; }); } }); });
@@ -2485,7 +2486,7 @@ function vSalerAds() {
       '<div class="achero2" style="--sc:' + col + '"><div class="ahbody"><div class="ahgrid"><div class="aht k1"><span>📩 ميساجات اليوم</span><b>' + s.mT + '</b><small>فكاع الإعلانات</small></div><div class="aht k2"><span>👥 الكليان</span><b>' + cs.length + '</b><small>عندهم إعلان خدام</small></div></div></div></div>' +
       '<div class="acl2 panel">' + cs.map(function (c) {
         return '<button type="button" class="acrow" data-k="' + esc(c.k) + '"><div class="acrn"><b dir="auto" class="sadnm">' + esc(sadNm(c.name)[0]) + '</b>' + (sadNm(c.name)[1] ? '<small dir="auto" class="sadsub">' + esc(sadNm(c.name)[1]) + '</small>' : '') + '<small>' + sadLeft(c.left) + '</small></div>' +
-          '<div class="acrv"><b>' + c.sum.mT + '</b><small>ميساج اليوم</small></div><span class="acrc">' + ic('chev') + '</span></button>';
+          '<div class="acrv"><b>' + c.sum.mT + '</b><small>' + (c.fol ? 'فولوور اليوم' : 'ميساج اليوم') + '</small></div><span class="acrc">' + ic('chev') + '</span></button>';
       }).join('') + '</div>');
     document.querySelectorAll('.acrow').forEach(function (b) { b.onclick = function () { S.sadKey = b.dataset.k; go('sadcli'); }; });
   };
@@ -2496,7 +2497,7 @@ function sadLeft(l) { if (l === null || l === undefined) return ''; var c = l < 
 // V107: diagramme dyal les messages nhar b nhar (période dyal la commande).
 function sadBars(g) {
   var td = actToday(), mx = Math.max.apply(null, g.days.map(function (x) { return x[1] || 0; }).concat([1]));
-  return '<div class="panel"><h3 class="ach3">📊 الميساجات نهار بنهار <small>من ' + fd(g.ps) + ' حتا ' + fd(g.pe) + '</small></h3><div class="acg3" id="sbars">' + g.days.map(function (x) {
+  return '<div class="panel"><h3 class="ach3">' + (g.fol ? '👥 الفولوورز نهار بنهار' : '📊 الميساجات نهار بنهار') + ' <small>من ' + fd(g.ps) + ' حتا ' + fd(g.pe) + '</small></h3><div class="acg3" id="sbars">' + g.days.map(function (x) {
     var fut = x[1] === null, isT = x[0] === td;
     return '<div class="acgc' + (fut ? ' fut' : '') + (isT ? ' tod' : '') + '"><small>' + (fut ? '' : x[1]) + '</small><span><i style="height:' + (fut ? 100 : Math.max(2, Math.round(x[1] / mx * 100))) + '%"></i></span><em>' + (isT ? 'اليوم' : esc(x[0].slice(8, 10) + '/' + x[0].slice(5, 7))) + '</em></div>';
   }).join('') + '</div></div>';
@@ -2507,7 +2508,7 @@ function sadDayTile(g, i) {
   var past = g.days.filter(function (x) { return x[1] !== null; }); if (!past.length) return '';
   if (i === null || i === undefined || i >= past.length) i = past.length - 1; if (i < 0) i = 0; S.sadDayI = i;
   var d = past[i], pv = i > 0 ? past[i - 1][1] : null, td = actToday(), lab = d[0] === td ? 'اليوم' : d[0] === actDay(td, -1) ? 'البارح' : fd(d[0]);
-  return '<div class="aht k1"><div class="ahrow"><span>' + (g.clk ? '👆 كليكات على Message' : '📩 ميساجات') + ' · ' + lab + '</span><span class="sdnav"><button type="button" id="sdp" aria-label="النهار اللي قبل"' + (i ? '' : ' disabled') + '>→</button><button type="button" id="sdn" aria-label="النهار اللي بعد"' + (i < past.length - 1 ? '' : ' disabled') + '>←</button></span></div>' +
+  return '<div class="aht k1"><div class="ahrow"><span>' + (g.fol ? '👥 فولوورز جداد' : g.clk ? '👆 كليكات على Message' : '📩 ميساجات') + ' · ' + lab + '</span><span class="sdnav"><button type="button" id="sdp" aria-label="النهار اللي قبل"' + (i ? '' : ' disabled') + '>→</button><button type="button" id="sdn" aria-label="النهار اللي بعد"' + (i < past.length - 1 ? '' : ' disabled') + '>←</button></span></div>' +
     '<div class="ahrow"><b class="ahbig">' + d[1] + '</b>' + (pv !== null ? '<em class="ahvs">النهار اللي قبل: ' + pv + '</em>' : '') + '</div><small>النهار ' + (i + 1) + ' من ' + g.tot + ' · ' + fd(d[0]) + '</small></div>';
 }
 function sadDayBind(g) {
@@ -2519,7 +2520,7 @@ function sadDayBind(g) {
 }
 // V114: les cartes d'analyse b darija, kol carte b loun dyalha — bla 7tta flous.
 function scard(c, title, sub, body) { return '<div class="panel scard" style="--c:' + c + ';--ct:' + c + '1A"><div class="scardh"><b>' + title + '</b>' + (sub ? '<small>' + sub + '</small>' : '') + '</div>' + body + '</div>'; }
-function sadDetBlocks(d) {
+function sadDetBlocks(d, fol) {
   var T = d.tot || {}, H = '', ads = d.ads || [], hook = T.imp && T.v3 ? T.v3 / T.imp * 100 : 0, ser2 = T.msg ? T.d2 / T.msg * 100 : 0;
   var pct = function (a, b) { return b ? Math.round(a / b * 1000) / 10 : 0; };
   var hbar = function (lab, v, max, txt) { return '<div class="acar"><span>' + esc(lab) + '</span><div><i style="width:' + (max ? Math.round(v / max * 100) : 0) + '%"></i></div><b>' + txt + '</b></div>'; };
@@ -2532,6 +2533,9 @@ function sadDetBlocks(d) {
       (a.body ? '<p dir="auto">' + esc(a.body) + '</p>' : '') +
       (a.pv ? '<a class="btn ghost small acpv" href="' + esc(a.pv) + '" target="_blank" rel="noopener">' + ic('eye') + ' شوفي الإعلان</a>' : '') + '</div></div>';
   }).join('') + '</div>');
+  // ---- V121: Followers Instagram (Meta : instagram_profile_follow / instagram_profile_visits)
+  if (fol) H += scard('#DB2777', '👥 الفولوورز', 'من الإعلان، حسب Meta', tiles([[n0(T.fol || 0), 'فولوورز جداد'], [n0(T.pv || 0), 'دخلو للبروفايل'], [pct(T.fol || 0, T.pv || 0) + ' %', 'من اللي دخلو للبروفايل، تبعو']]) +
+    '<div class="muted small">Meta كتحسب غير الناس اللي تبعو الحساب من بعد ما شافو الإعلان.</div>');
   // ---- Vidéo (V115: kolchi m7sob mn nafs l3adad bach ma ykounch t3arod)
   if (T.v3) {
     var bs = [['وصلو للربع ديال الفيديو', T.p25], ['وصلو للنص ديال الفيديو', T.p50], ['وصلو لـ 3 أرباع', T.p75], ['كملو الفيديو كامل', T.p100]];
@@ -2540,7 +2544,7 @@ function sadDetBlocks(d) {
       '<div class="scsub">من بين <bdi dir="ltr">' + n0(T.v3) + '</bdi> اللي تفرجو 3 ثواني:</div><div class="acage">' + bs.map(function (x) { return hbar(x[0], x[1], T.v3, pct(x[1], T.v3) + ' %'); }).join('') + '</div>');
   }
   // ---- Hdra
-  if (T.imp) {
+  if (T.imp && !fol) {
     var fn = [['شافو الإعلان', T.imp], ['كليكاو', T.clk], ['بداو الهضرة', T.msg], ['جوج ميساجات ولا كثر', T.d2], ['3 ميساجات ولا كثر', T.d3]];
     H += scard('#EA580C', '💬 واش الناس كيهضرو؟', 'من الإعلان حتا الهضرة',
       tiles([[Math.round(ser2) + ' %', 'دخلو فهضرة: جوج ميساجات ولا كثر'], [pct(T.d3, T.msg) + ' %', 'هضرة حقيقية: 3 ميساجات ولا كثر'], [(T.blk || 0), 'بلوكاو الكونط']]) +
@@ -2583,10 +2587,10 @@ function vSadCli() {
   showR(backTitle('<span dir="auto">' + esc(sadNm(g.name)[0]) + '</span>', (sadNm(g.name)[1] ? '<span dir="auto">' + esc(sadNm(g.name)[1]) + '</span> · ' : '') + (g.rows[0].last && g.rows[0].last.service ? esc(g.rows[0].last.service) + ' · ' : '') + 'بدات ' + fd(g.ps)) +
     '<div class="achero2" style="--sc:' + col + '"><div class="ahhead"><div class="ach"><span>النهار ' + g.done + ' من ' + g.tot + ' · من ' + fd(g.ps) + ' حتا ' + fd(g.pe) + '</span>' + sadLeft(g.left) + '</div><div class="acpb"><i style="width:' + pc + '%"></i></div></div><div class="ahbody">' +
       '<div id="sday"></div>' +
-      '<div class="ahgrid"><div class="aht k2"><span>📊 المجموع</span><b>' + n0(g.pmsg) + '</b><small>ميساج فـ ' + g.done + ' أيام</small></div>' +
-      '<div class="aht k3"><span>💵 الكوست ديال الميساج</span><b>' + (hasB && g.pmsg ? actUsd(g.cpm) : '–') + '</b><small>' + (hasB ? 'البيدجي ديال الكليون: ' + actUsd(bud) + ' فالنهار' : 'البيدجي ديال الكوموند ما كاينش') + '</small></div></div>' +
+      '<div class="ahgrid"><div class="aht k2"><span>📊 المجموع</span><b>' + n0(g.pmsg) + '</b><small>' + (g.fol ? 'فولوور' : 'ميساج') + ' فـ ' + g.done + ' أيام</small></div>' +
+      '<div class="aht k3"><span>💵 الكوست ديال ' + (g.fol ? 'الفولوور' : 'الميساج') + '</span><b>' + (hasB && g.pmsg ? actUsd(g.cpm) : '–') + '</b><small>' + (hasB ? 'البيدجي ديال الكليون: ' + actUsd(bud) + ' فالنهار' : 'البيدجي ديال الكوموند ما كاينش') + '</small></div></div>' +
       '<div id="sq"></div>' + (g.clk ? '<div class="small muted">ℹ️ Meta ما كتعطيش عدد الميساجات ديال إنستغرام فأوروبا. هادو هوما الكليكات على «Envoyer un message».</div>' : '') +
-      (fc && g.left !== null && g.left > 0 ? '<div class="aht k6"><span>📈 فاللخر ديال الفترة</span><b>~' + n0(fc) + '</b><small>ميساج إلا بقا هاد الريتم</small></div>' : '') + '</div></div>' +
+      (fc && g.left !== null && g.left > 0 ? '<div class="aht k6"><span>📈 فاللخر ديال الفترة</span><b>~' + n0(fc) + '</b><small>' + (g.fol ? 'فولوور' : 'ميساج') + ' إلا بقا هاد الريتم</small></div>' : '') + '</div></div>' +
     sadBars(g) + '<div id="sdet">' + sec('🧭 شنو ندير دابا؟', '<div class="muted small">' + t('Chargement…') + '</div>') + '</div>');
   sadDayBind(g);
   var ids = g.rows.map(function (x) { return x.id; });
@@ -2595,6 +2599,7 @@ function vSadCli() {
   var sdPaint = function (d) {
     var box = $('sdet'); if (!box || S.view !== 'sadcli') return;
     if (!d || !d.tot) { box.innerHTML = sec('🧭 شنو ندير دابا؟', '<div class="muted small">مازال ما كايناش معلومات كافية.</div>'); return; }
+    if (g.fol) { box.innerHTML = sadDetBlocks(d, true); return; } // V121: campagne followers
     var T = d.tot, hook = T.imp && T.v3 ? T.v3 / T.imp * 100 : 0, ser2 = T.msg ? T.d2 / T.msg * 100 : 0, fq = Math.round((T.freq || 0) * 10) / 10, H = '';
     if ($('sq') && T.msg) $('sq').innerHTML = '<div class="aht k4"><div class="ahrow"><span>⭐ الكاليتي ديال الميساجات</span><b>' + Math.round(ser2) + ' %</b></div><div class="ahbar"><i style="width:' + Math.min(100, Math.round(ser2)) + '%"></i></div><small>' + n0(T.d2) + ' من ' + n0(T.msg) + ' دخلو فهضرة، يعني صيفطو جوج ميساجات ولا كثر</small></div>';
     // ---- Décision
@@ -2680,13 +2685,13 @@ function vActCli() {
   show(backTitle(esc(g.name), esc(g.saler || t('Sans conseillère')) + (g.rows.length > 1 ? ' · ' + t('{n} campagnes', { n: g.rows.length }) : '')) +
     '<div class="achero2" style="--sc:' + col + '"><div class="ahhead"><div class="ach"><span>' + t('Jour {a} / {b}', { a: g.done, b: g.tot }) + ' · ' + t('du {a} au {b}', { a: fd(g.ps), b: fd(g.pe) }) + '</span>' + actLeft(g.left) + '</div>' +
       '<div class="acpb"><i style="width:' + pc + '%"></i></div></div><div class="ahbody">' +
-      '<div class="aht k1"><span>' + (g.clk ? '👆 Clics « Message » aujourd\'hui' : '📩 ' + t('Messages aujourd\'hui')) + '</span><div class="ahrow"><b class="ahbig">' + s.mT + '</b><em class="ahvs">' + t('hier') + ' : ' + s.mY + '</em></div></div>' +
-      '<div class="ahgrid"><div class="aht k2"><span>📊 ' + t('Total période') + '</span><b>' + n0(g.pmsg) + '</b><small>' + t('messages') + '</small></div>' +
-      '<div class="aht ' + (!g.own && avg.cpm && g.cpm > avg.cpm * 1.3 ? 'k5' : 'k3') + '"><span>💵 ' + t('Coût / message') + '</span><b>' + (g.pmsg ? actUsd(g.cpm) : '–') + '</b><small>' + (g.own ? t('budget Meta') : bEst ? t('budget estimé') : t('budget client')) + (!g.own && avg.cpm && g.cpm > avg.cpm * 1.3 ? ' · ' + t('trop cher') : '') + '</small></div></div>' +
+      '<div class="aht k1"><span>' + (g.fol ? '👥 Followers aujourd\'hui' : g.clk ? '👆 Clics « Message » aujourd\'hui' : '📩 ' + t('Messages aujourd\'hui')) + '</span><div class="ahrow"><b class="ahbig">' + s.mT + '</b><em class="ahvs">' + t('hier') + ' : ' + s.mY + '</em></div></div>' +
+      '<div class="ahgrid"><div class="aht k2"><span>📊 ' + t('Total période') + '</span><b>' + n0(g.pmsg) + '</b><small>' + (g.fol ? 'followers' : t('messages')) + '</small></div>' +
+      '<div class="aht ' + (!g.fol && !g.own && avg.cpm && g.cpm > avg.cpm * 1.3 ? 'k5' : 'k3') + '"><span>💵 ' + (g.fol ? 'Coût / follower' : t('Coût / message')) + '</span><b>' + (g.pmsg ? actUsd(g.cpm) : '–') + '</b><small>' + (g.own ? t('budget Meta') : bEst ? t('budget estimé') : t('budget client')) + (!g.fol && !g.own && avg.cpm && g.cpm > avg.cpm * 1.3 ? ' · ' + t('trop cher') : '') + '</small></div></div>' +
       '<div id="acq"></div>' + (g.clk ? '<div class="small muted">ℹ️ Meta ne donne pas les conversations Instagram/Messenger pour l\'Europe : ce sont les clics sur « Envoyer un message ».</div>' : '') +
-      (fc && g.left !== null && g.left > 0 ? '<div class="aht k6"><span>📈 ' + t('Prévision') + '</span><b>~' + n0(fc) + '</b><small>' + t('messages à la fin de la période') + '</small></div>' : '') + '</div></div>' +
+      (fc && g.left !== null && g.left > 0 ? '<div class="aht k6"><span>📈 ' + t('Prévision') + '</span><b>~' + n0(fc) + '</b><small>' + (g.fol ? 'followers à la fin de la période' : t('messages à la fin de la période')) + '</small></div>' : '') + '</div></div>' +
     '<div id="acoff"></div><div id="acrepw"></div>' +
-    sec(t('Messages par jour'), t('période de la commande'), bars) +
+    sec(g.fol ? 'Followers par jour' : t('Messages par jour'), t('période de la commande'), bars) +
     '<div id="acdet">' + sec(t('Analyse de la pub'), '', load) + '</div>' +
     (g.own ? '' : sec(t('Client 360°'), t('historique avec TIMEDIA'),
       '<div class="ac360"><div><b>' + (r0.nCmd || '–') + '</b><span>' + t('commandes') + '</span></div><div><b>' + (r0.paid ? dh(r0.paid) : '–') + '</b><span>' + t('total payé') + '</span></div><div><b>' + (r0.first ? fd(r0.first) : '–') + '</b><span>' + t('client depuis') + '</span></div></div>' +
@@ -2729,12 +2734,13 @@ function vActCli() {
     if (hook && hook < 15) probs.push([t('Seulement {h} % regardent les 3 premières secondes.', { h: Math.round(hook) }), t('Début de vidéo plus fort (question, chiffre, choc visuel).'), 'hook']);
     if (T.msg >= 20 && ser2 < 25) probs.push([t('Seulement {p} % des conversations vont plus loin que le 1er message.', { p: Math.round(ser2) }), t('Vérifier le message d\'accueil WhatsApp et la réactivité du client.'), 'conv']);
     else if (T.msg >= 20 && ser2 >= 40) goods.push(t('{p} % des conversations sont sérieuses (2+ messages).', { p: Math.round(ser2) }));
-    if (!g.own && avg.cpm && g.cpm > avg.cpm * 1.3) probs.push([t('Coût par message plus cher que la moyenne de nos clients.'), t('Revoir le ciblage ou la créa.'), 'cost']);
-    if (!g.own && g.done >= 2 && avgDay && perDay < avgDay * 0.5) probs.push([t('Peu de messages : {a} par jour contre {b} en moyenne chez nos clients.', { a: (Math.round(perDay * 10) / 10).toLocaleString('fr-FR'), b: (Math.round(avgDay * 10) / 10).toLocaleString('fr-FR') }), t('Revoir la vidéo et le ciblage.'), 'msgs']);
+    if (!g.fol && !g.own && avg.cpm && g.cpm > avg.cpm * 1.3) probs.push([t('Coût par message plus cher que la moyenne de nos clients.'), t('Revoir le ciblage ou la créa.'), 'cost']);
+    if (!g.fol && !g.own && g.done >= 2 && avgDay && perDay < avgDay * 0.5) probs.push([t('Peu de messages : {a} par jour contre {b} en moyenne chez nos clients.', { a: (Math.round(perDay * 10) / 10).toLocaleString('fr-FR'), b: (Math.round(avgDay * 10) / 10).toLocaleString('fr-FR') }), t('Revoir la vidéo et le ciblage.'), 'msgs']);
     var lvl = probs.length >= 2 ? 'r' : probs.length === 1 ? 'o' : 'g';
     var verdH = '<div class="acverd acv-' + lvl + '"><b>' + (lvl === 'g' ? '🟢 ' + t('La pub marche bien') : lvl === 'o' ? '🟠 ' + t('Correct, un point à améliorer') : '🔴 ' + t('La pub a besoin d\'une action')) + '</b>' +
       probs.map(function (p) { return '<div class="acvp"><span>⚠️ ' + esc(p[0]) + '</span><em>→ ' + esc(p[1]) + '</em></div>'; }).join('') +
       goods.map(function (x) { return '<div class="acvp ok"><span>✓ ' + esc(x) + '</span></div>'; }).join('') + '</div>';
+    if (g.fol) verdH += '<div class="ac360"><div><b>' + n0(T.fol || 0) + '</b><span>Nouveaux followers</span></div><div><b>' + n0(T.pv || 0) + '</b><span>Visites du profil</span></div><div><b>' + pct(T.fol || 0, T.pv || 0) + ' %</b><span>des visiteurs ont suivi</span></div></div>';
     var qb = $('acq'); if (qb && T.msg) qb.innerHTML = '<div class="aht k4"><div class="ahrow"><span>⭐ ' + t('Qualité des messages') + '</span><b>' + Math.round(ser2) + ' % ' + t('sérieux') + '</b></div><div class="ahbar"><i style="width:' + Math.min(100, Math.round(ser2)) + '%"></i></div><small>' + t('{a} sur {b} conversations avec 2+ messages', { a: n0(T.d2), b: n0(T.msg) }) + '</small></div>';
     var recos = actRecos(g, T, d, probs);
     var ob = $('acoff'), rw = $('acrepw'), bad = probs.some(function (p) { return p[2] === 'cost' || p[2] === 'msgs'; }); if (ob && !bad) ob.innerHTML = ''; // V102: recos ghir ila l'ads ma katjibch msgs wla l cost tal3
@@ -2767,7 +2773,7 @@ function vActCli() {
         '<div class="acage">' + steps.map(function (x) { return hbar(x[0], x[1], T.v3, pct(x[1], T.v3) + ' %'); }).join('') + '</div>');
     }
     // ---- Qualité des messages
-    if (T.imp) {
+    if (T.imp && !g.fol) {
       var fn = [[t('Vues'), T.imp], [t('Clics'), T.clk], [t('Conversations'), T.msg], [t('2+ messages'), T.d2], [t('3+ messages'), T.d3]];
       H += sec(t('Qualité des messages'), t('les gens répondent-ils ?'),
         '<div class="ac360"><div><b>' + Math.round(ser2) + ' %</b><span>' + t('conversations sérieuses (2+ msg)') + '</span></div><div><b>' + pct(T.d3, T.msg) + ' %</b><span>' + t('vraies discussions (3+ msg)') + '</span></div><div><b>' + (T.blk || 0) + '</b><span>' + t('blocages') + '</span></div></div>' +
