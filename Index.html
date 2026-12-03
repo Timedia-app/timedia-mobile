@@ -876,7 +876,7 @@ function vAccount() {
       '<button type="button" id="ac-nt"><span class="mi">' + ic('bell') + '</span><span class="mt">' + t('Mes notifications') + '<small>' + t('Historique des alertes reçues') + '</small></span>' + ic('chev', 'chev') + '</button>' +
       '<button type="button" id="ac-ts"><span class="mi">' + ic('send') + '</span><span class="mt">' + t('Tester les notifications') + '<small>' + t('Envoie une notification sur ce téléphone') + '</small></span>' + ic('chev', 'chev') + '</button></div>' +
     '<div class="mlist"><button type="button" class="danger" id="ac-lo"><span class="mi">' + ic('logout') + '</span><span class="mt">' + t('Se déconnecter') + '</span></button></div>' +
-    '<div class="muted small" style="text-align:center;margin:10px 0 4px">Interface V140</div>' +
+    '<div class="muted small" style="text-align:center;margin:10px 0 4px">Interface V141</div>' +
     '<p class="note center">TIMEDIA · ' + t('Une seule équipe, un seul objectif : faire grandir nos clients.') + '</p>');
   $('ac-ph').onclick = pickPhoto; $('ac-ph2').onclick = pickPhoto;
   $('ac-lg').onclick = langModal; $('ac-th').onclick = themeModal;
@@ -2720,7 +2720,7 @@ function vSadCli() {
       '<div class="ssay"><b>قولي للكليون:</b> «كون واجد تجاوب فهاد الساعات: ' + top.map(function (h) { return h + 'h'; }).join('، ') + '. هادي هي الساعات اللي كيجيو فيها بزاف ديال الميساجات.»</div>');
     // ---- Pourquoi peu aujourd'hui
     if (s.mY >= 6 && s.mT < s.mY * 0.4 && new Date().getHours() >= 15) H += sec('❓ علاش اليوم قليل؟', '<div class="small">ميساجات اليوم (' + s.mT + ') قل بزاف على البارح (' + s.mY + '). ' + (st[0] !== 'g' ? 'السبب: الإعلان ' + st[1] + '.' : 'البيدجي ديال النهار يقدر يكون تصرف بكري، ولا الناس قل تفاعلهم مع الفيديو. إلا بقا هكا غدا، علمي الإدارة.') + '</div>');
-    box.innerHTML = H + sadDetBlocks(d) + '<div style="height:84px"></div><button type="button" class="spfab" id="spfab">📄 حملي الرابور PDF ديال الكليان</button>';
+    box.innerHTML = H + sadDetBlocks(d) + '<div style="height:84px"></div><button type="button" class="spfab" id="spfab">📄 الرابور ديال الكليون راه واجد</button>';
     var msgTxt = 'السلام عليكم 👋\nالنتائج ديال الإعلان ديالك (' + g.name + '):\n📩 اليوم: ' + s.mT + ' ميساج\n📊 من ' + fd(g.ps) + ': ' + n0(g.pmsg) + ' ميساج\n' + (T.msg ? '⭐ ' + Math.round(ser2) + ' % من الناس دخلو فهضرة\n' : '') + (g.left !== null && g.left >= 0 ? '⏳ باقي ' + g.left + ' أيام\n' : '') + ((d.ads || []).filter(function (a) { return a.pv; }).slice(0, 1).map(function (a) { return '\n👀 شوف الإعلان ديالك مباشرة عند Meta:\n' + a.pv + '\n'; }).join('')) + '\nTIMEDIA';
     if ($('swa')) $('swa').onclick = function () { sadWa(msgTxt, cTel); };
     if ($('spfab')) $('spfab').onclick = function () { if (S.pdfBusy || !$('spdf')) return; var fb = this, l0 = fb.innerHTML; fb.disabled = true; fb.innerHTML = '⏳ كنوجد الرابور…'; $('spdf').click();
