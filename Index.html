@@ -2042,6 +2042,7 @@ function fySet(c, v) { try { if (v) localStorage.setItem(fyKey(c), v); else loca
 function fyOffer(c) { var v = fyGet(c); return v && v !== 'skip' && fyP(v) ? v : fyTier(c).o[1]; }
 function fySkip(c) { return fyGet(c) === 'skip'; }
 function fyLoyal(c) { return (+c.n || 0) >= 2; }
+function fySleep(c) { return (+c.since || 0) >= 60; }
 function fyList(all) {
   return (all || []).filter(function (c) { return c.tel && (c.since || 0) >= 3; })
     .sort(function (a, b) { return (+b.n || 0) - (+a.n || 0) || (+b.total || 0) - (+a.total || 0); });
@@ -2059,12 +2060,12 @@ function vFy() {
     if (S.view !== 'fy') return;
     var L = fyList(all), f = S.fyF || 'loyal';
     var draw = function () {
-      var act = L.filter(function (c) { return !fySkip(c); }), sent = act.filter(fySent).length, loyal = act.filter(fyLoyal);
-      var rows = f === 'skip' ? L.filter(fySkip) : act.filter(function (c) { return f === 'all' || (f === 'loyal' ? fyLoyal(c) : f === 'sent' ? fySent(c) : !fySent(c)); });
+      var act = L.filter(function (c) { return !fySkip(c); }), sent = act.filter(fySent).length, loyal = act.filter(fyLoyal), sleep = act.filter(fySleep);
+      var rows = f === 'skip' ? L.filter(fySkip) : act.filter(function (c) { return f === 'all' || (f === 'loyal' ? fyLoyal(c) : f === 'sleep' ? fySleep(c) : f === 'sent' ? fySent(c) : !fySent(c)); });
       show('<div class="fyh"><div class="fyh-t"><b>عروض آخر العام</b><button type="button" class="fyinfo" id="fy-cat">العروض</button></div>' +
         '<div class="fyst"><div><b>' + act.length + '</b><span>كليان</span></div><div><b>' + loyal.length + '</b><span>أوفياء</span></div><div><b>' + sent + '</b><span>تصيفطو</span></div><div><b>' + fyDays() + '</b><span>يوم باقي</span></div></div>' +
         '<div class="fybar"><i style="width:' + (act.length ? sent / act.length * 100 : 0) + '%"></i></div></div>' +
-        chips('fyf', [['loyal', 'الأوفياء (' + loyal.length + ')'], ['left', 'باقي (' + (act.length - sent) + ')'], ['sent', 'تصيفطو (' + sent + ')'], ['all', 'الكل'], ['skip', 'مخبيين']], f) +
+        chips('fyf', [['loyal', 'الأوفياء (' + loyal.length + ')'], ['sleep', 'ناعسين (' + sleep.length + ')'], ['left', 'باقي (' + (act.length - sent) + ')'], ['sent', 'تصيفطو (' + sent + ')'], ['all', 'الكل'], ['skip', 'مخبيين']], f) +
         '<div class="fyrows">' + (rows.length ? rows.slice(0, S.fyN || 60).map(function (c) { var p = fyP(fyOffer(c)), i = L.indexOf(c), own = !!fyGet(c) && !fySkip(c);
           return '<div class="fyr' + (fySent(c) ? ' done' : '') + '"><span class="fya' + (fyLoyal(c) ? ' gold' : '') + '">' + fyIni(c.nom) + '</span>' +
             '<div class="fyri"><b>' + esc(c.nom) + '</b><small>' + (+c.n || 1) + ' كوموند · آخر مرة ' + n0(c.lastPrix) + ' DH · قبل ' + c.since + ' يوم</small>' +
@@ -2102,7 +2103,7 @@ function fyTrio(id) { var i = FY_LAD.indexOf(id), s = Math.max(0, Math.min(i - 1
 function fyText(c, kind) {
   if (kind === 'q') return 'السلام عليكم ' + c.nom + ' 😊\nواش مازال باغي تجيب كليان جداد من واتساب هاد العام؟';
   var X = fyOffer(c), B = fyP(X), n = ['1️⃣', '2️⃣', '3️⃣'];
-  return 'السلام عليكم ' + c.nom + ' 👋\n' + (fyLoyal(c) ? 'شكرا على الثقة ديالك فينا هاد العام 🙏 ' : '') + 'بمناسبة آخر العام، وجدنا ليك 3 ديال العروض فـ TIMEDIA، ختار اللي يناسبك:\n\n' +
+  return 'السلام عليكم ' + c.nom + ' 👋\n' + (fySleep(c) ? 'توحشناك! هادي مدة ما خدمنا مع بعض 😊 ' : fyLoyal(c) ? 'شكرا على الثقة ديالك فينا هاد العام 🙏 ' : '') + 'بمناسبة آخر العام، وجدنا ليك 3 ديال العروض فـ TIMEDIA، ختار اللي يناسبك:\n\n' +
     fyTrio(X).map(function (k, j) { var q = fyP(k); return n[j] + ' ' + (k === X ? '⭐ ' : '') + q.n + ': ' + q.short + ' · ' + n0(q.p) + ' درهم' + (q.per || '') + (k === X && q.o ? ' بلاصة ' + n0(q.o) : ''); }).join('\n') +
     '\n\n🎁 ' + B.bon[0] + '\n⏳ العروض حتى 10 يناير، والبلايص محدودة.\nشمن رقم بغيتي؟';
 }
