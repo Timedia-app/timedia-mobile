@@ -404,17 +404,24 @@ html,body{overflow-x:hidden;max-width:100%}#app{min-width:0;max-width:100%;overf
 .bfpn{flex:1;display:flex;flex-direction:column;min-width:0}.bfpn b{font-size:15px}.bfpn small{font-size:12px;color:var(--muted)}.bfpp{display:flex;flex-direction:column;align-items:flex-end}.bfpp b{white-space:nowrap}.bfpp s{font-size:12px;color:var(--muted);white-space:nowrap}
 .bffit{font-style:normal;font-size:11px;font-weight:700;color:#fff;background:#16A34A;border-radius:999px;padding:2px 8px;margin-inline-start:6px;vertical-align:middle}
 .bfnotel{color:#D97706;font-weight:700}
-.fyban{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:4px;width:100%;margin:10px 0;padding:16px 18px;border-radius:22px;color:#fff;cursor:pointer;background:#E3355E;box-shadow:0 10px 26px rgba(227,53,94,.3)}
-.fyban b{font-size:20px;font-weight:900}.fyban span{font-size:14px}.fyban em{font-style:normal;font-weight:800;margin-top:4px}
-.fyhero{background:#E3355E;color:#fff;margin:-12px -16px 14px;padding:18px}.fyhero>b{font-size:24px;font-weight:900;display:block}.fyhero ol{margin:8px 0 0;padding-inline-start:20px;font-size:14px;line-height:1.7}
-.fyc{background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;margin-bottom:14px}
-.fyc-h{background:#E3355E;color:#fff;padding:12px 16px}.fyc-h b{font-size:20px;font-weight:900;display:block}.fyc-h span{font-size:13px}.fyc-h.alt{background:var(--brand-soft);color:var(--brand2)}
-.fyc-b{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
-.fyp{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.fyp b{font-size:30px;font-weight:900;color:#E3355E;white-space:nowrap}.fyp s{color:var(--muted);white-space:nowrap}
-.fyl{font-size:13px;font-weight:800;color:var(--muted)}.fyi{display:flex;flex-direction:column;gap:4px}.fyi div{display:flex;gap:8px;font-size:14px;align-items:flex-start}.fyi svg{color:#E3355E;flex:none;margin-top:3px}
-.fycom{display:flex;justify-content:space-between;background:var(--panel2);border-radius:12px;padding:8px 12px;font-size:14px}.fycom b{color:#E3355E}
-.fygo{border:0;background:#E3355E;color:#fff;border-radius:14px;min-height:48px;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer}
-.fych{font-size:13px;color:var(--muted)}.fych b{color:var(--ink)}.fyo-h{margin:-12px -16px 12px;padding:16px 18px;background:#E3355E;color:#fff;display:flex;flex-direction:column;gap:4px}.fyo-h b{font-size:22px;font-weight:900}
+.fyban{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:10px 0;padding:14px 18px;border-radius:20px;color:#fff;cursor:pointer;background:#E3355E}
+.fyban span{display:flex;flex-direction:column}.fyban b{font-size:18px;font-weight:800}.fyban small{font-size:13px;opacity:.9}
+.fyban em{font-style:normal;background:#fff;color:#E3355E;border-radius:14px;padding:6px 12px;font-weight:900;font-size:22px;text-align:center;line-height:1}.fyban em i{display:block;font-style:normal;font-size:11px;font-weight:700}
+.fyh{background:#E3355E;color:#fff;margin:-12px -16px 12px;padding:16px 18px 14px}.fyh-t{display:flex;justify-content:space-between;align-items:center}.fyh-t b{font-size:22px;font-weight:800}
+.fyinfo{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:99px;padding:6px 14px;min-height:36px;font-family:inherit;font-weight:700}
+.fyst{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.fyst div{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 4px;text-align:center}.fyst b{display:block;font-size:20px;font-weight:800}.fyst span{font-size:11px}
+.fybar{height:6px;border-radius:99px;background:rgba(255,255,255,.25);margin-top:12px;overflow:hidden}.fybar i{display:block;height:100%;background:#fff}
+.fyrows{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.fyr{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px}.fyr.done{opacity:.6}
+.fya{width:40px;height:40px;border-radius:50%;background:var(--brand-soft);color:#E3355E;display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}.fya.gold{background:#E3355E;color:#fff}
+.fyri{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.fyri b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fyri small{font-size:12px;color:var(--muted)}
+.fyo{all:unset;box-sizing:border-box;cursor:pointer;display:flex;justify-content:space-between;gap:8px;margin-top:4px;background:var(--brand-soft);color:var(--brand2);border-radius:10px;padding:6px 10px;font-size:13px;font-weight:700;min-height:32px;align-items:center}.fyo em{font-style:normal;white-space:nowrap}
+.fys{border:0;background:#16A34A;color:#fff;border-radius:50%;width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center}.fys svg{width:20px;height:20px}
+.fyok{width:44px;height:44px;flex:none;border-radius:50%;background:#DCFCE7;color:#166534;display:flex;align-items:center;justify-content:center;font-weight:900}
+.fyc{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:10px 0}.fyc-h{display:flex;justify-content:space-between;align-items:center;background:#E3355E;color:#fff;padding:10px 14px}.fyc-h b{font-size:16px}.fyc-h span{font-weight:800;white-space:nowrap}
+.fyc-b{padding:8px 14px;font-size:13px}.fyc-b p{margin:3px 0}.fyg{color:var(--brand2);margin-top:6px}.fycm{display:flex;justify-content:space-between;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}.fycm b{color:#E3355E}
+.fypk{display:flex;flex-direction:column;gap:8px;margin-top:10px}.fyq{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;min-height:48px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;font-family:inherit;font-size:15px;font-weight:700}.fyq em{font-style:normal;color:#E3355E;white-space:nowrap}.fyq.on{border:2px solid #E3355E;background:var(--brand-soft)}
+.fyhide{border:0;background:none;color:var(--muted);text-decoration:underline;margin-top:14px;min-height:44px;font-family:inherit;width:100%}
 .bfcomfix{background:linear-gradient(120deg,var(--c1),var(--c2));color:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}.bfcomfix span{font-family:Anton,Impact,sans-serif;font-size:18px;letter-spacing:1px}.bfcomfix b{font-size:20px}.bfcomfix strong{font-size:22px}
 .rstban{display:flex;align-items:center;gap:14px;width:100%;text-align:start;border:1px solid #F3D3D7;border-inline-start:6px solid #D7263D;border-radius:18px;padding:14px 16px;margin:0 0 14px;background:#fff;color:#111827;font:inherit;cursor:pointer;box-shadow:0 8px 20px -14px rgba(17,24,39,.45)}
 .rstban .rbi{width:46px;height:46px;border-radius:12px;background:#FDECEE;color:#D7263D;display:grid;place-items:center;flex:none}.rstban .rbi .ic{width:22px;height:22px}
@@ -2023,83 +2030,86 @@ function bfMsg(p, c, after) {
   };
 }
 
-/* ================= V154: عروض آخر العام (Hormozi: 3 ديال الاختيارات لكل كليان) ================= */
+/* ================= V156: عروض آخر العام — كل كليان والعرض ديالو (LTV) ================= */
+var FY_LAD = ['a5', 'a72', 'pba', 'cro', 'cpro', 'combo'];
 function fyOn() { return !!(S.refs && S.refs.fy && todayISO() <= S.refs.fy.end); }
 function fyP(id) { return S.refs.fy.packs.filter(function (p) { return p.id === id; })[0] || null; }
 function fyTier(c) { var P = +c.lastPrix || 0, T = S.refs.fy.tiers, r = T[0]; T.forEach(function (t) { if (P >= t.min) r = t; }); return r; }
 function fySent(c) { return !!(c.relance && c.relance >= S.refs.fy.start); }
-function fyGroups(all) {
-  var G = {}; S.refs.fy.packs.forEach(function (p) { G[p.id] = []; });
-  (all || []).forEach(function (c) { if (!c.tel || (c.since || 0) < 3) return; G[fyTier(c).o[1]].push(c); });
-  Object.keys(G).forEach(function (k) { G[k].sort(function (a, b) { return (fySent(a) ? 1 : 0) - (fySent(b) ? 1 : 0) || (a.since || 0) - (b.since || 0); }); });
-  return G;
+function fyKey(c) { return 'fy_' + (c.cle || c.nom); }
+function fyGet(c) { try { return localStorage.getItem(fyKey(c)) || ''; } catch (e) { return ''; } }
+function fySet(c, v) { try { if (v) localStorage.setItem(fyKey(c), v); else localStorage.removeItem(fyKey(c)); } catch (e) {} }
+function fyOffer(c) { var v = fyGet(c); return v && v !== 'skip' && fyP(v) ? v : fyTier(c).o[1]; }
+function fySkip(c) { return fyGet(c) === 'skip'; }
+function fyLoyal(c) { return (+c.n || 0) >= 2; }
+function fyList(all) {
+  return (all || []).filter(function (c) { return c.tel && (c.since || 0) >= 3; })
+    .sort(function (a, b) { return (+b.n || 0) - (+a.n || 0) || (+b.total || 0) - (+a.total || 0); });
 }
+function fyDays() { return Math.max(0, Math.ceil((Date.parse(S.refs.fy.end + 'T23:59:59') - Date.now()) / 864e5)); }
 function fyBanner() {
-  return '<button type="button" class="fyban" id="h-fy"><b>عروض آخر العام 🎉</b><span>لكل كليان 3 ديال الاختيارات على حساب آخر كوموند ديالو · حتى 10 يناير</span><em>شوف العروض والكليان ←</em></button>';
+  return '<button type="button" class="fyban" id="h-fy"><span><b>عروض آخر العام</b><small>الكليان ديالك والعرض ديال كل واحد</small></span><em>' + fyDays() + '<i>يوم</i></em></button>';
 }
-function fyChk() { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'; }
-function fyGift() { return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>'; }
+function fyIni(n) { return esc(String(n || '?').trim().charAt(0).toUpperCase()); }
+function vFyo() { go('fy'); }
 function vFy() {
   if (!fyOn()) { show('<div class="panel empty">العروض ديال آخر العام سالاو.</div>'); return; }
   show(loading());
   loadClients().then(function (all) {
     if (S.view !== 'fy') return;
-    var G = fyGroups(all);
-    show('<div class="fyhero"><b>عروض آخر العام 🎉</b><div>حتى 10 يناير 2027</div><ol>' +
-      '<li>كل كليان كيتعرضو عليه <b>3 ديال الاختيارات</b> على حساب شحال خلص فآخر كوموند: صغير، ⭐ مقترح، كبير.</li>' +
-      '<li>ضغطي على "شوف الكليان" تحت العرض المقترح: كتبان ليك الليستة ديال الكليان اللي مناسب ليهم.</li>' +
-      '<li>"صيفط" كيحل الواتساب والميساج مكتوب فيه الـ 3 ديال الاختيارات. الكليان كيجاوب غير برقم.</li>' +
-      '<li>الخلاص كامل قبل ما نبداو.</li></ol></div>' +
-      S.refs.fy.packs.map(function (p) {
-        var L = G[p.id] || [], n = L.length, left = L.filter(function (c) { return !fySent(c); }).length, star = /⭐/.test(p.pour);
-        return '<div class="fyc"><div class="fyc-h' + (star ? '' : ' alt') + '"><b>' + esc(p.n) + '</b><span>' + esc(p.pour) + '</span></div><div class="fyc-b">' +
-          '<div class="fyp"><b>' + n0(p.p) + ' درهم' + esc(p.per || '') + '</b>' + (p.o ? '<s>' + n0(p.o) + ' درهم</s>' : '') + '</div>' +
-          '<div class="fyl">شنو فيه</div><div class="fyi">' + p.inc.map(function (x) { return '<div>' + fyChk() + esc(x) + '</div>'; }).join('') + '</div>' +
-          '<div class="fyl">البونيسات</div><div class="fyi">' + p.bon.map(function (x) { return '<div>' + fyGift() + esc(x) + '</div>'; }).join('') + '</div>' +
-          '<div class="fycom"><span>الكوميسيون ديالك</span><b>' + n0(p.com) + ' درهم</b></div><div class="fych">' + esc(p.note) + '</div>' +
-          (star ? (n ? '<button type="button" class="fygo" data-fy="' + p.id + '">شوف الكليان (' + n + ')' + (left < n ? ' · باقي ' + left : '') + ' ←</button>' : '<div class="fych">ما عندك حتى كليان لهاد العرض دابا</div>')
-            : '<div class="fych">هاد العرض كيبان للكليان غير كاختيار فالميساج.</div>') + '</div></div>';
-      }).join(''));
-    document.querySelectorAll('.fygo').forEach(function (b) { b.onclick = function () { S.fySel = b.dataset.fy; go('fyo'); }; });
-  }).catch(function (e) { show(errBox(e)); });
-}
-function vFyo() {
-  if (!fyOn()) return go('home');
-  var p = fyP(S.fySel); if (!p) return go('fy');
-  show(loading());
-  loadClients().then(function (all) {
-    if (S.view !== 'fyo') return;
-    var L = fyGroups(all)[p.id] || [], f = S.fyF || 'all';
+    var L = fyList(all), f = S.fyF || 'loyal';
     var draw = function () {
-      var sent = L.filter(fySent).length, rows = L.filter(function (c) { return f === 'all' || (f === 'sent' ? fySent(c) : !fySent(c)); });
-      show('<div class="fyo-h"><button type="button" class="bfback" id="fy-back">← العروض</button><b>' + esc(p.n) + '</b><span>' + n0(p.p) + ' درهم' + esc(p.per || '') + ' · الكوميسيون ديالك ' + n0(p.com) + ' درهم</span></div>' +
-        '<div class="panel bfprog"><div class="bfpr"><b>' + L.length + ' كليان</b><span>' + sent + ' تصيفطو</span></div><div class="bar"><i style="width:' + (L.length ? sent / L.length * 100 : 0) + '%"></i></div></div>' +
-        chips('fyf', [['all', 'الكل (' + L.length + ')'], ['left', 'باقي (' + (L.length - sent) + ')'], ['sent', 'تصيفطو (' + sent + ')']], f) +
-        '<div class="bfrows">' + (rows.length ? rows.map(function (c) { var i = L.indexOf(c), t = fyTier(c);
-          return '<div class="bfrow"><div class="bfri"><b>' + esc(c.nom) + '</b><span>آخر كوموند: ' + n0(c.lastPrix) + ' درهم · <bdi dir="ltr">' + esc(c.dernier || '') + '</bdi></span>' +
-            '<small>الاختيارات: ' + t.o.map(function (k, j) { var q = fyP(k); return (j === 1 ? '⭐ ' : '') + esc(q.n); }).join(' · ') + '</small><small>قبل ' + c.since + ' يوم · ' + c.n + ' كوموند</small></div>' +
-            (fySent(c) ? '<span class="bfok">تصيفط ✓</span>' : '<button type="button" class="bfsend" data-i="' + i + '">' + ic('send') + 'صيفط</button>') + '</div>'; }).join('') : '<div class="panel empty">ما كاين حتى كليان هنا.</div>') + '</div>');
-      $('fy-back').onclick = function () { go('fy'); };
-      bindChips('fyf', function (x) { f = S.fyF = x; draw(); });
-      document.querySelectorAll('.bfsend').forEach(function (b) { b.onclick = function () { fyMsg(L[+b.dataset.i], draw); }; });
+      var act = L.filter(function (c) { return !fySkip(c); }), sent = act.filter(fySent).length, loyal = act.filter(fyLoyal);
+      var rows = f === 'skip' ? L.filter(fySkip) : act.filter(function (c) { return f === 'all' || (f === 'loyal' ? fyLoyal(c) : f === 'sent' ? fySent(c) : !fySent(c)); });
+      show('<div class="fyh"><div class="fyh-t"><b>عروض آخر العام</b><button type="button" class="fyinfo" id="fy-cat">العروض</button></div>' +
+        '<div class="fyst"><div><b>' + act.length + '</b><span>كليان</span></div><div><b>' + loyal.length + '</b><span>أوفياء</span></div><div><b>' + sent + '</b><span>تصيفطو</span></div><div><b>' + fyDays() + '</b><span>يوم باقي</span></div></div>' +
+        '<div class="fybar"><i style="width:' + (act.length ? sent / act.length * 100 : 0) + '%"></i></div></div>' +
+        chips('fyf', [['loyal', 'الأوفياء (' + loyal.length + ')'], ['left', 'باقي (' + (act.length - sent) + ')'], ['sent', 'تصيفطو (' + sent + ')'], ['all', 'الكل'], ['skip', 'مخبيين']], f) +
+        '<div class="fyrows">' + (rows.length ? rows.slice(0, S.fyN || 60).map(function (c) { var p = fyP(fyOffer(c)), i = L.indexOf(c), own = !!fyGet(c) && !fySkip(c);
+          return '<div class="fyr' + (fySent(c) ? ' done' : '') + '"><span class="fya' + (fyLoyal(c) ? ' gold' : '') + '">' + fyIni(c.nom) + '</span>' +
+            '<div class="fyri"><b>' + esc(c.nom) + '</b><small>' + (+c.n || 1) + ' كوموند · آخر مرة ' + n0(c.lastPrix) + ' DH · قبل ' + c.since + ' يوم</small>' +
+            '<button type="button" class="fyo" data-o="' + i + '">' + (fySkip(c) ? 'مخبي' : '<span>' + (own ? '✎ ' : '⭐ ') + esc(p.n) + '</span><em>' + n0(p.p) + ' DH</em>') + '</button></div>' +
+            (fySkip(c) ? '' : fySent(c) ? '<span class="fyok">✓</span>' : '<button type="button" class="fys" data-s="' + i + '" aria-label="صيفط">' + ic('send') + '</button>') + '</div>'; }).join('') +
+          (rows.length > (S.fyN || 60) ? '<button type="button" class="big" id="fy-more">شوف كثر (' + (rows.length - (S.fyN || 60)) + ')</button>' : '')
+          : '<div class="panel empty">ما كاين حتى كليان هنا.</div>') + '</div>');
+      bindChips('fyf', function (x) { f = S.fyF = x; S.fyN = 60; draw(); });
+      $('fy-cat').onclick = fyCatalog;
+      if ($('fy-more')) $('fy-more').onclick = function () { S.fyN = (S.fyN || 60) + 60; draw(); };
+      document.querySelectorAll('.fyo').forEach(function (b) { b.onclick = function () { fyPick(L[+b.dataset.o], draw); }; });
+      document.querySelectorAll('.fys').forEach(function (b) { b.onclick = function () { fyMsg(L[+b.dataset.s], draw); }; });
     };
     draw();
   }).catch(function (e) { show(errBox(e)); });
 }
+function fyCard(p, sm) {
+  return '<div class="fyc"><div class="fyc-h"><b>' + esc(p.n) + '</b><span>' + n0(p.p) + ' DH' + esc(p.per || '') + '</span></div>' +
+    '<div class="fyc-b"><div>' + p.inc.map(function (x) { return '<p>✓ ' + esc(x) + '</p>'; }).join('') + '</div>' +
+    '<div class="fyg">' + p.bon.map(function (x) { return '<p>🎁 ' + esc(x) + '</p>'; }).join('') + '</div>' +
+    (sm ? '' : '<div class="fycm"><span>الكوميسيون ديالك</span><b>' + n0(p.com) + ' DH</b></div>') + '</div></div>';
+}
+function fyCatalog() {
+  modal('<h2>العروض ديال آخر العام</h2><p class="note">من الصغير للكبير. حتى 10 يناير.</p>' + FY_LAD.map(function (k) { return fyCard(fyP(k)); }).join(''));
+}
+function fyPick(c, after) {
+  var cur = fyOffer(c), def = fyTier(c).o[1];
+  modal('<h2>' + esc(c.nom) + '</h2><p class="note">ختاري العرض اللي غادي يكون ⭐ فالميساج. المقترح ديال لابليكاسيون: ' + esc(fyP(def).n) + '</p><div class="fypk">' +
+    FY_LAD.map(function (k) { var p = fyP(k); return '<button type="button" class="fyq' + (k === cur && !fySkip(c) ? ' on' : '') + '" data-k="' + k + '"><span>' + (k === def ? '⭐ ' : '') + esc(p.n) + '</span><em>' + n0(p.p) + ' DH' + esc(p.per || '') + '</em></button>'; }).join('') +
+    '</div><button type="button" class="fyhide" id="fy-skip">' + (fySkip(c) ? 'رجعي هاد الكليان للليستة' : 'ما نصيفطش لهاد الكليان (خبيه)') + '</button>');
+  document.querySelectorAll('.fyq').forEach(function (b) { b.onclick = function () { fySet(c, b.dataset.k === def ? '' : b.dataset.k); closeModal(); after(); }; });
+  $('fy-skip').onclick = function () { fySet(c, fySkip(c) ? '' : 'skip'); closeModal(); after(); };
+}
+function fyTrio(id) { var i = FY_LAD.indexOf(id), s = Math.max(0, Math.min(i - 1, FY_LAD.length - 3)); return FY_LAD.slice(s, s + 3); }
 function fyText(c, kind) {
   if (kind === 'q') return 'السلام عليكم ' + c.nom + ' 😊\nواش مازال باغي تجيب كليان جداد من واتساب هاد العام؟';
-  var t = fyTier(c), A = fyP(t.o[0]), B = fyP(t.o[1]), C = fyP(t.o[2]), pr = function (q) { return n0(q.p) + ' درهم' + (q.per || ''); };
-  return 'السلام عليكم ' + c.nom + ' 👋\nحيت خدمتي معانا قبل، وجدنا ليك 3 ديال العروض ديال آخر العام فـ TIMEDIA، ختار اللي يناسبك:\n\n' +
-    '1️⃣ ' + A.n + ': ' + A.short + ' · ' + pr(A) + '\n' +
-    '2️⃣ ⭐ ' + B.n + ': ' + B.short + ' · ' + pr(B) + (B.o ? ' بلاصة ' + n0(B.o) : '') + ' (اللي كيختارو أغلب الكليان)\n' +
-    '3️⃣ ' + C.n + ': ' + C.short + ' · ' + pr(C) + '\n\n' +
-    '🎁 ' + B.bon[0] + '\n⏳ العروض حتى 10 يناير، والبلايص محدودة.\nشمن رقم بغيتي؟';
+  var X = fyOffer(c), B = fyP(X), n = ['1️⃣', '2️⃣', '3️⃣'];
+  return 'السلام عليكم ' + c.nom + ' 👋\n' + (fyLoyal(c) ? 'شكرا على الثقة ديالك فينا هاد العام 🙏 ' : '') + 'بمناسبة آخر العام، وجدنا ليك 3 ديال العروض فـ TIMEDIA، ختار اللي يناسبك:\n\n' +
+    fyTrio(X).map(function (k, j) { var q = fyP(k); return n[j] + ' ' + (k === X ? '⭐ ' : '') + q.n + ': ' + q.short + ' · ' + n0(q.p) + ' درهم' + (q.per || '') + (k === X && q.o ? ' بلاصة ' + n0(q.o) : ''); }).join('\n') +
+    '\n\n🎁 ' + B.bon[0] + '\n⏳ العروض حتى 10 يناير، والبلايص محدودة.\nشمن رقم بغيتي؟';
 }
 function fyMsg(c, after) {
   var kind = 'o';
-  modal('<h2>Message لـ ' + esc(c.nom) + '</h2>' + chips('fyk', [['o', 'الـ 3 ديال العروض'], ['q', 'سؤال قصير أولا']], kind) +
-    '<label for="fy-tx" style="margin-top:10px">النص (تقدري تبدليه قبل ما تصيفطي)</label><textarea id="fy-tx" rows="11" style="font-size:16px;line-height:1.7">' + esc(fyText(c, kind)) + '</textarea>' +
-    '<p class="note">"سؤال قصير أولا": صيفطي السؤال، وملي يجاوب "آه" رجعي هنا وصيفطي الـ 3 ديال العروض. الخلاص كامل قبل ما نبداو.</p>' +
+  modal('<h2>' + esc(c.nom) + '</h2>' + chips('fyk', [['o', '3 ديال العروض'], ['q', 'سؤال قصير أولا']], kind) +
+    '<textarea id="fy-tx" rows="11" aria-label="الميساج" style="font-size:16px;line-height:1.7;margin-top:10px">' + esc(fyText(c, kind)) + '</textarea>' +
     '<button type="button" class="wa big" id="fy-ok">' + ic('send') + 'صيفط فالواتساب</button>');
   bindChips('fyk', function (x) { kind = x; $('fy-tx').value = fyText(c, x); });
   $('fy-ok').onclick = function () {
